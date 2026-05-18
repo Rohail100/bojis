@@ -1,0 +1,36 @@
+import Link from "next/link";
+import ImagePlaceholder from "@/components/ui/image-placeholder";
+
+interface ProductCardProps {
+  id: string;
+  title: string;
+  slug: string;
+  price: number;
+  category: string;
+}
+
+export default function ProductCard({
+  id,
+  title,
+  slug,
+  price,
+  category,
+}: ProductCardProps) {
+  return (
+    <Link
+      href={`/products/${slug}`}
+      className="group bg-white rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
+    >
+      <ImagePlaceholder />
+      <div className="p-4">
+        {category && (
+          <span className="text-xs text-teal-600 font-medium">{category}</span>
+        )}
+        <h3 className="font-semibold mt-1 group-hover:text-teal-600 transition">
+          {title}
+        </h3>
+        <p className="text-lg font-bold mt-2">${price.toFixed(2)}</p>
+      </div>
+    </Link>
+  );
+}
