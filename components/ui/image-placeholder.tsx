@@ -3,10 +3,10 @@ import Image from "next/image";
 export default function ImagePlaceholder({ className }: { className?: string }) {
   return (
     <div
-      className={`bg-gray-100 flex items-center justify-center ${className || "w-full h-48"}`}
+      className={`bg-gray-200 dark:bg-gray-800 flex items-center justify-center ${className || "w-full h-48"}`}
     >
       <svg
-        className="w-12 h-12 text-gray-300"
+        className="w-12 h-12 text-gray-400 dark:text-gray-600"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

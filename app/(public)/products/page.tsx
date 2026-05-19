@@ -20,15 +20,15 @@ export default async function ProductsPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 w-full">
-      <h1 className="text-3xl font-bold mb-2">
+      <h1 className="text-3xl font-bold mb-2 text-gray-900 dark:text-white">
         {category ? category : "All Products"}
       </h1>
-      <p className="text-gray-500 mb-8">
+      <p className="text-gray-600 dark:text-gray-400 mb-8">
         {products.length} {products.length === 1 ? "product" : "products"}
       </p>
 
       {products.length === 0 ? (
-        <p className="text-gray-400 text-center py-16">
+        <p className="text-gray-500 dark:text-gray-500 text-center py-16">
           No products found
         </p>
       ) : (

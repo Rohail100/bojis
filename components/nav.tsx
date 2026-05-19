@@ -1,19 +1,21 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/theme-toggle";
 
 export default function Nav() {
   return (
-    <nav className="bg-white/80 backdrop-blur border-b">
+    <nav className="backdrop-blur border-b border-gray-200/50 dark:border-gray-700/50">
       <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-        <Link href="/" className="text-xl font-bold">
+        <Link href="/" className="text-xl font-bold text-gray-900 dark:text-white">
           bojis-hub
         </Link>
-        <div className="flex items-center gap-6">
-          <Link href="/products" className="text-gray-600 hover:text-teal-600 transition">
+        <div className="flex items-center gap-4">
+          <Link href="/products" className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
             Products
           </Link>
-          <Link href="/admin" className="text-gray-600 hover:text-teal-600 transition">
+          <Link href="/admin" className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
             Admin
           </Link>
+          <ThemeToggle />
         </div>
       </div>
     </nav>

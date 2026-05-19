@@ -11,9 +11,9 @@ export default function Button({
   const base =
     "px-4 py-2 rounded-lg font-medium transition disabled:opacity-50";
   const variants = {
-    primary: "bg-teal-600 text-white hover:bg-teal-700",
-    secondary: "bg-gray-100 text-gray-700 hover:bg-gray-200",
-    ghost: "text-gray-600 hover:bg-gray-100",
+    primary: "bg-teal-600 dark:bg-teal-500 text-white hover:bg-teal-700 dark:hover:bg-teal-600",
+    secondary: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600",
+    ghost: "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800",
   };
 
   return (

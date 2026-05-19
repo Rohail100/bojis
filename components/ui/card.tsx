@@ -19,17 +19,17 @@ export default function ProductCard({
   return (
     <Link
       href={`/products/${slug}`}
-      className="group bg-white rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
+      className="group bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
     >
       <ImagePlaceholder />
       <div className="p-4">
         {category && (
-          <span className="text-xs text-teal-600 font-medium">{category}</span>
+          <span className="text-xs text-teal-600 dark:text-teal-400 font-medium">{category}</span>
         )}
-        <h3 className="font-semibold mt-1 group-hover:text-teal-600 transition">
+        <h3 className="font-semibold mt-1 text-gray-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">
           {title}
         </h3>
-        <p className="text-lg font-bold mt-2">${price.toFixed(2)}</p>
+        <p className="text-lg font-bold mt-2 text-gray-900 dark:text-white">${price.toFixed(2)}</p>
       </div>
     </Link>
   );
