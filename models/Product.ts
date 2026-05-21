@@ -7,6 +7,7 @@ const ProductSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     price: { type: Number, required: true },
     category: { type: String, default: "" },
+    imageKey: { type: String, default: "" },
     active: { type: Boolean, default: true },
   },
   { timestamps: true }

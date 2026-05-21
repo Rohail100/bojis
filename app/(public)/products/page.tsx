@@ -41,6 +41,7 @@ export default async function ProductsPage({
               slug={p.slug}
               price={p.price}
               category={p.category}
+              imageKey={p.imageKey}
             />
           ))}
         </div>

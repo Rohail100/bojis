@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import Link from "next/link";
 import ImagePlaceholder from "@/components/ui/image-placeholder";
+import ProductImage from "@/components/ui/product-image";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +40,19 @@ export default async function Home() {
             </div>
           </div>
           <div className="flex justify-center">
-            <div className="w-80 h-80 bg-white/60 dark:bg-gray-800/60 rounded-3xl shadow-xl flex items-center justify-center">
-              <ImagePlaceholder className="w-48 h-48" />
+            <div className="w-80 h-80 bg-white/60 dark:bg-gray-800/60 rounded-3xl shadow-xl overflow-hidden flex items-center justify-center">
+              {featured[0]?.imageKey ? (
+                <div className="relative w-80 h-80">
+                  <ProductImage
+                    imageKey={featured[0].imageKey}
+                    alt={featured[0].title}
+                    className="w-80 h-80"
+                    priority
+                  />
+                </div>
+              ) : (
+                <ImagePlaceholder className="w-48 h-48" />
+              )}
             </div>
           </div>
         </div>
@@ -74,7 +86,11 @@ async function CategoryCard({ category }: { category: string }) {
       href={`/products?category=${encodeURIComponent(category)}`}
       className="group bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
     >
-      <ImagePlaceholder className="w-full h-40" />
+      <ProductImage
+        imageKey={(product as any)?.imageKey}
+        alt={category}
+        className="w-full h-40"
+      />
       <div className="p-4">
         <h3 className="font-semibold uppercase text-sm text-gray-900 dark:text-white">{category}</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">

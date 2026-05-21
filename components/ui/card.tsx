@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ImagePlaceholder from "@/components/ui/image-placeholder";
+import ProductImage from "@/components/ui/product-image";
 
 interface ProductCardProps {
   id: string;
@@ -7,6 +7,7 @@ interface ProductCardProps {
   slug: string;
   price: number;
   category: string;
+  imageKey?: string;
 }
 
 export default function ProductCard({
@@ -15,13 +16,14 @@ export default function ProductCard({
   slug,
   price,
   category,
+  imageKey,
 }: ProductCardProps) {
   return (
     <Link
       href={`/products/${slug}`}
       className="group bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
     >
-      <ImagePlaceholder />
+      <ProductImage imageKey={imageKey} alt={title} />
       <div className="p-4">
         {category && (
           <span className="text-xs text-teal-600 dark:text-teal-400 font-medium">{category}</span>

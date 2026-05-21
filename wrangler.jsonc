@@ -19,6 +19,12 @@
   "images": {
     "binding": "IMAGES"
   },
+  "r2_buckets": [
+    {
+      "binding": "BOJIS_BUCKET",
+      "bucket_name": "bojis-hub"
+    }
+  ],
   "observability": {
     "enabled": true
   }

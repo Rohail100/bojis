@@ -1,19 +1,114 @@
 "use client";
 
 import { createProduct } from "@/actions/products";
+import { uploadImage } from "@/actions/upload";
 import { useState } from "react";
+import imageCompression from "browser-image-compression";
 
 export default function ProductForm() {
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [imageKey, setImageKey] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+    setUploading(true);
+
+    try {
+      const compressed = await imageCompression(file, {
+        maxSizeMB: 1,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+        fileType: "image/webp",
+      });
+
+      const previewUrl = URL.createObjectURL(compressed);
+      setPreview(previewUrl);
+
+      const formData = new FormData();
+      formData.append("file", compressed, `${Date.now()}.webp`);
+
+      const result = await uploadImage(formData);
+      setImageKey(result.key);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+      setPreview(null);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function removeImage() {
+    setPreview(null);
+    setImageKey("");
+    setError(null);
+  }
 
   async function handleSubmit(formData: FormData) {
     setLoading(true);
+    formData.set("imageKey", imageKey);
     await createProduct(formData);
     setLoading(false);
   }
 
   return (
     <form action={handleSubmit} className="space-y-4">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Image
+        </label>
+        <div className="flex items-start gap-4">
+          {preview ? (
+            <div
+              className="relative w-32 h-32 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 bg-cover bg-center"
+              style={{ backgroundImage: `url(${preview})` }}
+            >
+              <button
+                type="button"
+                onClick={removeImage}
+                className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <label className="w-32 h-32 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-teal-500 dark:hover:border-teal-400 transition">
+              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span className="text-xs text-gray-500 mt-1">Upload</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+                disabled={uploading}
+              />
+            </label>
+          )}
+          <div className="flex-1">
+            {uploading && (
+              <p className="text-sm text-gray-500 dark:text-gray-400">Compressing and uploading...</p>
+            )}
+            {error && (
+              <p className="text-sm text-red-500">{error}</p>
+            )}
+            {!preview && !uploading && (
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                WebP, max 1MB, auto-compressed
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           Title
@@ -77,7 +172,7 @@ export default function ProductForm() {
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || uploading}
         className="w-full bg-teal-600 dark:bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition disabled:opacity-50"
       >
         {loading ? "Creating..." : "Add Product"}

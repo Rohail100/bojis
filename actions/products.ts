@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { withAdmin } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
+import { deleteFromR2 } from "@/lib/r2";
 
 function generateSlug(title: string): string {
   return title
@@ -20,6 +21,7 @@ export async function createProduct(formData: FormData) {
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
   const slug = (formData.get("slug") as string) || generateSlug(title);
+  const imageKey = (formData.get("imageKey") as string) || "";
 
   await connectDB();
 
@@ -29,6 +31,7 @@ export async function createProduct(formData: FormData) {
     description,
     price,
     category,
+    imageKey,
   });
 
   revalidatePath("/");
@@ -43,15 +46,25 @@ export async function updateProduct(id: string, formData: FormData) {
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
   const slug = formData.get("slug") as string;
+  const imageKey = formData.get("imageKey") as string;
 
   await connectDB();
-  await Product.findByIdAndUpdate(id, {
+
+  const existing = await Product.findById(id).lean() as any;
+  if (existing?.imageKey && existing.imageKey !== imageKey) {
+    await deleteFromR2(existing.imageKey);
+  }
+
+  const updateData: Record<string, unknown> = {
     title,
     description,
     price,
     category,
     slug,
-  });
+    imageKey,
+  };
+
+  await Product.findByIdAndUpdate(id, updateData);
 
   revalidatePath("/");
   revalidatePath("/products");
@@ -62,6 +75,10 @@ export async function deleteProduct(id: string) {
   await withAdmin();
 
   await connectDB();
+  const product = await Product.findById(id).lean() as any;
+  if (product?.imageKey) {
+    await deleteFromR2(product.imageKey);
+  }
   await Product.findByIdAndDelete(id);
 
   revalidatePath("/");

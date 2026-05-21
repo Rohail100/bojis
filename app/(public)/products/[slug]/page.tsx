@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import ProductImage from "@/components/ui/product-image";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +31,12 @@ export default async function ProductDetailPage({
 
       <div className="grid md:grid-cols-2 gap-12">
         <div>
-          <div className="w-full h-80 bg-gray-200 dark:bg-gray-800 rounded-2xl flex items-center justify-center">
-            <span className="text-gray-400 dark:text-gray-600">No image</span>
-          </div>
+          <ProductImage
+            imageKey={p.imageKey}
+            alt={p.title}
+            className="w-full h-80"
+            priority
+          />
         </div>
 
         <div className="flex flex-col justify-center">
