@@ -60,8 +60,8 @@ function ProductRow({ product }: { product: any }) {
               src={getImageUrl(product.imageKey)}
               alt={product.title}
               fill
-              sizes="48px"
               className="object-cover"
+              unoptimized
             />
           </div>
         ) : (
