@@ -12,8 +12,8 @@ export default function Nav() {
           <Link href="/products" className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
             Products
           </Link>
-          <Link href="/admin" className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
-            Admin
+          <Link href="/categories" className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
+            Categories
           </Link>
           <ThemeToggle />
         </div>

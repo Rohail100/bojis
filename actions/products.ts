@@ -36,6 +36,7 @@ export async function createProduct(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/categories");
 }
 
 export async function updateProduct(id: string, formData: FormData) {
@@ -69,6 +70,20 @@ export async function updateProduct(id: string, formData: FormData) {
   revalidatePath("/");
   revalidatePath("/products");
   revalidatePath(`/products/${slug}`);
+  revalidatePath("/categories");
+}
+
+export async function setFeaturedProduct(id: string) {
+  await withAdmin();
+
+  await connectDB();
+
+  await Product.updateMany({ featured: true }, { featured: false });
+  await Product.findByIdAndUpdate(id, { featured: true });
+
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/categories");
 }
 
 export async function deleteProduct(id: string) {

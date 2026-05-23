@@ -1,20 +1,24 @@
 import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
+import { Category } from "@/models/Category";
 import Link from "next/link";
 import ImagePlaceholder from "@/components/ui/image-placeholder";
 import ProductImage from "@/components/ui/product-image";
+import CategoryCard from "@/components/category-card";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function Home() {
   await connectDB();
 
-  const products = await Product.find({ active: true })
+  const featured = await Product.findOne({ active: true, featured: true })
     .sort({ createdAt: -1 })
     .lean();
 
-  const categories = await Product.distinct("category", { active: true });
-  const featured = products.slice(0, 3);
+  const categories = await Category.find({ active: true })
+    .sort({ priority: 1, name: 1 })
+    .limit(3)
+    .lean();
 
   return (
     <>
@@ -41,11 +45,11 @@ export default async function Home() {
           </div>
           <div className="flex justify-center">
             <div className="w-80 h-80 bg-white/60 dark:bg-gray-800/60 rounded-3xl shadow-xl overflow-hidden flex items-center justify-center">
-              {featured[0]?.imageKey ? (
+              {featured?.imageKey ? (
                 <div className="relative w-80 h-80">
                   <ProductImage
-                    imageKey={featured[0].imageKey}
-                    alt={featured[0].title}
+                    imageKey={(featured as any).imageKey}
+                    alt={(featured as any).title}
                     className="w-80 h-80"
                     priority
                   />
@@ -64,39 +68,20 @@ export default async function Home() {
             Shop by Category
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map((cat: string) => (
-              <CategoryCard key={cat} category={cat} />
+            {categories.map((cat: any) => (
+              <CategoryCard key={cat._id.toString()} slug={cat.slug} name={cat.name} imageKey={cat.imageKey} />
             ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link
+              href="/categories"
+              className="inline-block text-teal-600 dark:text-teal-400 font-medium hover:underline"
+            >
+              All Categories &rarr;
+            </Link>
           </div>
         </section>
       )}
     </>
-  );
-}
-
-async function CategoryCard({ category }: { category: string }) {
-  const product = await Product.findOne({ category, active: true })
-    .sort({ createdAt: -1 })
-    .lean();
-
-  const count = await Product.countDocuments({ category, active: true });
-
-  return (
-    <Link
-      href={`/products?category=${encodeURIComponent(category)}`}
-      className="group bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow overflow-hidden hover:shadow-lg transition"
-    >
-      <ProductImage
-        imageKey={(product as any)?.imageKey}
-        alt={category}
-        className="w-full h-40"
-      />
-      <div className="p-4">
-        <h3 className="font-semibold uppercase text-sm text-gray-900 dark:text-white">{category}</h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          {count} {count === 1 ? "item" : "items"}
-        </p>
-      </div>
-    </Link>
   );
 }

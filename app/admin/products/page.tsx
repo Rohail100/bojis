@@ -1,8 +1,9 @@
 import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
+import { Category } from "@/models/Category";
 import { withAdmin } from "@/lib/admin";
 import ProductForm from "@/components/admin/product-form";
-import { deleteProduct, toggleProduct } from "@/actions/products";
+import { deleteProduct, toggleProduct, setFeaturedProduct } from "@/actions/products";
 import Link from "next/link";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/r2";
@@ -14,6 +15,9 @@ export default async function AdminProducts() {
   await connectDB();
 
   const products = await Product.find().sort({ createdAt: -1 }).lean();
+  const categories = await Category.find({ active: true })
+    .sort({ priority: 1, name: 1 })
+    .lean();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-200 via-sky-100 to-rose-100 dark:from-gray-950 dark:via-teal-950 dark:to-gray-950">
@@ -32,7 +36,7 @@ export default async function AdminProducts() {
 
         <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow p-6 mb-8">
           <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Add Product</h2>
-          <ProductForm />
+          <ProductForm categories={categories.map((c: any) => ({ name: c.name, slug: c.slug }))} />
         </div>
 
         <div className="space-y-3">
@@ -89,6 +93,18 @@ function ProductRow({ product }: { product: any }) {
             }`}
           >
             {product.active ? "Active" : "Inactive"}
+          </button>
+        </form>
+        <form action={setFeaturedProduct.bind(null, product._id.toString())}>
+          <button
+            type="submit"
+            className={`px-3 py-1 rounded-lg text-sm transition ${
+              product.featured
+                ? "text-amber-500 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50"
+                : "text-gray-500 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700"
+            }`}
+          >
+            {product.featured ? "★ Featured" : "☆ Feature"}
           </button>
         </form>
         <form action={deleteProduct.bind(null, product._id.toString())}>

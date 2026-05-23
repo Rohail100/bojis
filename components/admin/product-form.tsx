@@ -2,10 +2,20 @@
 
 import { createProduct } from "@/actions/products";
 import { uploadImage } from "@/actions/upload";
+import { deleteImage } from "@/actions/delete-image";
 import { useState } from "react";
 import imageCompression from "browser-image-compression";
 
-export default function ProductForm() {
+interface CategoryOption {
+  name: string;
+  slug: string;
+}
+
+interface ProductFormProps {
+  categories?: CategoryOption[];
+}
+
+export default function ProductForm({ categories }: ProductFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -43,7 +53,8 @@ export default function ProductForm() {
     }
   }
 
-  function removeImage() {
+  async function removeImage() {
+    if (imageKey) await deleteImage(imageKey);
     setPreview(null);
     setImageKey("");
     setError(null);
@@ -102,7 +113,7 @@ export default function ProductForm() {
             )}
             {!preview && !uploading && (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                WebP, max 1MB, auto-compressed
+                Supported formats: JPEG, PNG, GIF, WebP.<br />Images will be compressed to optimize loading times.
               </p>
             )}
           </div>
@@ -162,11 +173,17 @@ export default function ProductForm() {
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Category
           </label>
-          <input
+          <select
             name="category"
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-            placeholder="e.g. Electronics"
-          />
+          >
+            <option value="">None</option>
+            {categories?.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

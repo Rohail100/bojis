@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import ProductImage from "@/components/ui/product-image";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function ProductDetailPage({
   params,
