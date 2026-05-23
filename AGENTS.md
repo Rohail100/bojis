@@ -37,25 +37,34 @@ Use **npm** (lockfile is `package-lock.json`).
 - **`app/`** — Next.js App Router pages
   - `(public)/` — Route group for public-facing pages (no URL prefix)
     - `layout.tsx` — Shared Nav + Footer wrapper
-    - `/` — Landing: hero → dynamic category cards → footer
-    - `/products` — Product grid (supports `?category=` filter)
-    - `/products/[slug]` — Single product detail
+    - `/` — Landing: hero → featured product → top 3 category cards → "All Categories" link (`revalidate = 3600`)
+    - `/categories` — All active categories grid (`revalidate = 3600`)
+    - `/products` — Product grid (supports `?category=` slug filter, `force-dynamic`)
+    - `/products/[slug]` — Single product detail (`revalidate = 3600`)
   - `admin/` — Admin section (no Nav/Footer)
     - `/admin/login` — Admin password login
-    - `/admin` — Dashboard (protected)
+    - `/admin` — Dashboard (protected, has ThemeToggle)
     - `/admin/products` — CRUD products (protected)
-- **`actions/`** — Server Actions (`products.ts`, `auth.ts`)
-- **`components/`** — Shared UI (`nav.tsx`, `footer.tsx`, `ui/*`, `admin/*`)
-- **`lib/`** — Utilities (`mongodb.ts`, `session.ts`, `admin.ts`)
-- **`models/`** — Mongoose schemas (`Product.ts`)
+    - `/admin/categories` — CRUD categories (protected)
+- **`actions/`** — Server Actions (`products.ts`, `categories.ts`, `auth.ts`, `upload.ts`, `delete-image.ts`)
+- **`components/`** — Shared UI (`nav.tsx`, `footer.tsx`, `ui/*`, `admin/*`, `category-card.tsx`)
+- **`lib/`** — Utilities (`mongodb.ts`, `r2.ts`, `session.ts`, `admin.ts`)
+- **`models/`** — Mongoose schemas (`Product.ts`, `Category.ts`)
 
 ## Architecture Notes
 
-- All data pages use `export const dynamic = "force-dynamic"` — no static prerendering
-- MongoDB connection is cached globally (`lib/mongodb.ts`) to reuse across server actions
-- Product schema has no image fields — placeholders used in UI
-- All product queries use `.lean()` for plain JS objects
-- Admin auth: single password, signed cookie session (`admin_session`), 7-day expiry
-- `withAdmin()` guard in `lib/admin.ts` — redirects to `/admin/login` if not authenticated
-- Server Actions files must have `"use server"` at the top — do not add inline `"use server"` inside functions
+- Public pages with `revalidate = 3600`; product grid stays `force-dynamic` for search. Admin pages all `force-dynamic`.
+- `revalidatePath` in server actions busts cache on data changes (home, categories, product detail).
+- MongoDB connection is cached globally (`lib/mongodb.ts`) to reuse across server actions.
+- `Product.category` stores the **slug** string (not ObjectId or display name) — stable ref, fast queries, no joins.
+- Category **slug is immutable** — `updateCategory` only updates `name`, `priority`, and optional `imageKey`.
+- Category schema has optional `imageKey` field — eliminates per-card `Product.findOne()` image lookup.
+- Shared `components/category-card.tsx` accepts `slug`, `name`, `imageKey?` props; runs `Product.countDocuments` internally.
+- All product queries use `.lean()` for plain JS objects.
+- Admin auth: single password, signed cookie session (`admin_session`), 7-day expiry.
+- `withAdmin()` guard in `lib/admin.ts` — redirects to `/admin/login` if not authenticated.
+- Server Action files must have `"use server"` at the top — do not add inline `"use server"` inside functions.
+- Image upload in `actions/upload.ts` accepts a `prefix` form field (`"products"` or `"categories"`) for key path.
+- `deleteImage` server action in `actions/delete-image.ts` — removes R2 object on form image discard.
+- Admin category form (`components/admin/category-form.tsx`) is a client component with client-side compression + image upload.
 - No test framework installed. No CI configured.
