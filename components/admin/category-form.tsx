@@ -1,17 +1,34 @@
 "use client";
 
-import { createCategory } from "@/actions/categories";
+import { createCategory, updateCategory } from "@/actions/categories";
 import { uploadImage } from "@/actions/upload";
 import { deleteImage } from "@/actions/delete-image";
 import { useState } from "react";
 import imageCompression from "browser-image-compression";
+import { getImageUrl } from "@/lib/r2";
 
-export default function CategoryForm() {
+interface CategoryFormData {
+  name: string;
+  slug: string;
+  priority: number;
+  imageKey?: string;
+}
+
+interface CategoryFormProps {
+  initialData?: CategoryFormData & { _id: string };
+  onSuccess: () => void;
+}
+
+export default function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [imageKey, setImageKey] = useState("");
+  const [preview, setPreview] = useState<string | null>(
+    initialData?.imageKey ? getImageUrl(initialData.imageKey) : null
+  );
+  const [imageKey, setImageKey] = useState(initialData?.imageKey || "");
   const [error, setError] = useState<string | null>(null);
+
+  const isEdit = !!initialData;
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -46,7 +63,12 @@ export default function CategoryForm() {
   }
 
   async function removeImage() {
-    if (imageKey) await deleteImage(imageKey);
+    if (imageKey) {
+      const isNewUpload = isEdit && initialData?.imageKey && imageKey !== initialData.imageKey;
+      if (!isEdit || isNewUpload) {
+        await deleteImage(imageKey);
+      }
+    }
     setPreview(null);
     setImageKey("");
     setError(null);
@@ -55,7 +77,12 @@ export default function CategoryForm() {
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     formData.set("imageKey", imageKey);
-    await createCategory(formData);
+    if (isEdit) {
+      await updateCategory(initialData._id, formData);
+    } else {
+      await createCategory(formData);
+    }
+    onSuccess();
     setLoading(false);
   }
 
@@ -120,6 +147,7 @@ export default function CategoryForm() {
           <input
             name="name"
             required
+            defaultValue={initialData?.name}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
             placeholder="Category name"
           />
@@ -128,11 +156,20 @@ export default function CategoryForm() {
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Slug
           </label>
-          <input
-            name="slug"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
-            placeholder="auto-generated"
-          />
+          {isEdit ? (
+            <input
+              name="slug"
+              defaultValue={initialData?.slug}
+              disabled
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed outline-none"
+            />
+          ) : (
+            <input
+              name="slug"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+              placeholder="auto-generated"
+            />
+          )}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -141,18 +178,32 @@ export default function CategoryForm() {
           <input
             name="priority"
             type="number"
+            defaultValue={initialData?.priority}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
             placeholder="0"
           />
         </div>
       </div>
-      <button
-        type="submit"
-        disabled={loading || uploading}
-        className="w-full bg-teal-600 dark:bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition disabled:opacity-50"
-      >
-        {loading ? "Creating..." : "Add Category"}
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={loading || uploading}
+          className="flex-1 bg-teal-600 dark:bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition disabled:opacity-50"
+        >
+          {loading
+            ? isEdit ? "Updating..." : "Creating..."
+            : isEdit ? "Update Category" : "Add Category"}
+        </button>
+        {isEdit && (
+          <button
+            type="button"
+            onClick={onSuccess}
+            className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

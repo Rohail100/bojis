@@ -1,5 +1,6 @@
 "use server";
 
+import crypto from "crypto";
 import { connectDB } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { withAdmin } from "@/lib/admin";
@@ -20,10 +21,13 @@ export async function createProduct(formData: FormData) {
   const description = formData.get("description") as string;
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
-  const slug = (formData.get("slug") as string) || generateSlug(title);
+  let slug = (formData.get("slug") as string) || generateSlug(title);
   const imageKey = (formData.get("imageKey") as string) || "";
 
   await connectDB();
+
+  const conflict = await Product.findOne({ slug }).select("_id").lean();
+  if (conflict) slug += "-" + crypto.randomUUID().slice(0, 8);
 
   await Product.create({
     title,
@@ -46,10 +50,13 @@ export async function updateProduct(id: string, formData: FormData) {
   const description = formData.get("description") as string;
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
-  const slug = formData.get("slug") as string;
+  let slug = formData.get("slug") as string;
   const imageKey = formData.get("imageKey") as string;
 
   await connectDB();
+
+  const conflict = await Product.findOne({ slug, _id: { $ne: id } }).select("_id").lean();
+  if (conflict) slug += "-" + crypto.randomUUID().slice(0, 8);
 
   const existing = await Product.findById(id).lean() as any;
   if (existing?.imageKey && existing.imageKey !== imageKey) {

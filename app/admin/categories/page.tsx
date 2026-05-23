@@ -1,11 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import { Category } from "@/models/Category";
 import { withAdmin } from "@/lib/admin";
-import {
-  deleteCategory,
-  toggleCategory,
-} from "@/actions/categories";
-import CategoryForm from "@/components/admin/category-form";
+import CategoryList from "@/components/admin/category-list";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -35,65 +31,9 @@ export default async function AdminCategories() {
           </div>
         </div>
 
-        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow p-6 mb-8">
-          <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
-            Add Category
-          </h2>
-          <CategoryForm />
-        </div>
-
-        <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Existing Categories
-          </h2>
-          {categories.length === 0 ? (
-            <p className="text-gray-500 dark:text-gray-500 text-center py-8">
-              No categories yet
-            </p>
-          ) : (
-            categories.map((c: any) => (
-              <div
-                key={c._id.toString()}
-                className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4 flex items-center justify-between"
-              >
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {c.name}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    /{c.slug} &middot; Priority: {c.priority}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <form
-                    action={toggleCategory.bind(null, c._id.toString())}
-                  >
-                    <button
-                      type="submit"
-                      className={`px-3 py-1 rounded-lg text-sm transition ${
-                        c.active
-                          ? "text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30"
-                          : "text-gray-400 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700"
-                      }`}
-                    >
-                      {c.active ? "Active" : "Inactive"}
-                    </button>
-                  </form>
-                  <form
-                    action={deleteCategory.bind(null, c._id.toString())}
-                  >
-                    <button
-                      type="submit"
-                      className="px-3 py-1 rounded-lg text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition"
-                    >
-                      Delete
-                    </button>
-                  </form>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        <CategoryList
+          categories={JSON.parse(JSON.stringify(categories))}
+        />
       </div>
     </div>
   );

@@ -1,26 +1,42 @@
 "use client";
 
-import { createProduct } from "@/actions/products";
+import { createProduct, updateProduct } from "@/actions/products";
 import { uploadImage } from "@/actions/upload";
 import { deleteImage } from "@/actions/delete-image";
 import { useState } from "react";
 import imageCompression from "browser-image-compression";
+import { getImageUrl } from "@/lib/r2";
 
 interface CategoryOption {
   name: string;
   slug: string;
 }
 
-interface ProductFormProps {
-  categories?: CategoryOption[];
+interface ProductFormData {
+  title: string;
+  slug: string;
+  description: string;
+  price: number;
+  category: string;
+  imageKey?: string;
 }
 
-export default function ProductForm({ categories }: ProductFormProps) {
+interface ProductFormProps {
+  categories?: CategoryOption[];
+  initialData?: ProductFormData & { _id: string };
+  onSuccess: () => void;
+}
+
+export default function ProductForm({ categories, initialData, onSuccess }: ProductFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [imageKey, setImageKey] = useState("");
+  const [preview, setPreview] = useState<string | null>(
+    initialData?.imageKey ? getImageUrl(initialData.imageKey) : null
+  );
+  const [imageKey, setImageKey] = useState(initialData?.imageKey || "");
   const [error, setError] = useState<string | null>(null);
+
+  const isEdit = !!initialData;
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -54,7 +70,12 @@ export default function ProductForm({ categories }: ProductFormProps) {
   }
 
   async function removeImage() {
-    if (imageKey) await deleteImage(imageKey);
+    if (imageKey) {
+      const isNewUpload = isEdit && initialData?.imageKey && imageKey !== initialData.imageKey;
+      if (!isEdit || isNewUpload) {
+        await deleteImage(imageKey);
+      }
+    }
     setPreview(null);
     setImageKey("");
     setError(null);
@@ -63,7 +84,12 @@ export default function ProductForm({ categories }: ProductFormProps) {
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     formData.set("imageKey", imageKey);
-    await createProduct(formData);
+    if (isEdit) {
+      await updateProduct(initialData._id, formData);
+    } else {
+      await createProduct(formData);
+    }
+    onSuccess();
     setLoading(false);
   }
 
@@ -127,6 +153,7 @@ export default function ProductForm({ categories }: ProductFormProps) {
         <input
           name="title"
           required
+          defaultValue={initialData?.title}
           className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
           placeholder="Product name"
         />
@@ -138,6 +165,7 @@ export default function ProductForm({ categories }: ProductFormProps) {
         </label>
         <input
           name="slug"
+          defaultValue={initialData?.slug}
           className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
           placeholder="auto-generated if empty"
         />
@@ -150,6 +178,7 @@ export default function ProductForm({ categories }: ProductFormProps) {
         <textarea
           name="description"
           rows={3}
+          defaultValue={initialData?.description}
           className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none resize-none"
           placeholder="Product description"
         />
@@ -165,6 +194,7 @@ export default function ProductForm({ categories }: ProductFormProps) {
             type="number"
             step="0.01"
             required
+            defaultValue={initialData?.price}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
             placeholder="0.00"
           />
@@ -175,6 +205,7 @@ export default function ProductForm({ categories }: ProductFormProps) {
           </label>
           <select
             name="category"
+            defaultValue={initialData?.category || ""}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
           >
             <option value="">None</option>
@@ -187,13 +218,26 @@ export default function ProductForm({ categories }: ProductFormProps) {
         </div>
       </div>
 
-      <button
-        type="submit"
-        disabled={loading || uploading}
-        className="w-full bg-teal-600 dark:bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition disabled:opacity-50"
-      >
-        {loading ? "Creating..." : "Add Product"}
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={loading || uploading}
+          className="flex-1 bg-teal-600 dark:bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-700 dark:hover:bg-teal-600 transition disabled:opacity-50"
+        >
+          {loading
+            ? isEdit ? "Updating..." : "Creating..."
+            : isEdit ? "Update Product" : "Add Product"}
+        </button>
+        {isEdit && (
+          <button
+            type="button"
+            onClick={onSuccess}
+            className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }
