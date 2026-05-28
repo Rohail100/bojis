@@ -2,12 +2,12 @@ import Link from "next/link";
 import ProductImage from "@/components/ui/product-image";
 
 interface ProductCardProps {
-  id: string;
+  id: number;
   title: string;
   slug: string;
   price: number;
   category: string;
-  imageKey?: string;
+  imageKey?: string | null;
 }
 
 export default function ProductCard({

@@ -3,7 +3,7 @@ import ImagePlaceholder from "@/components/ui/image-placeholder";
 import { getImageUrl } from "@/lib/r2";
 
 interface ProductImageProps {
-  imageKey: string | undefined;
+  imageKey: string | null | undefined;
   alt: string;
   className?: string;
   priority?: boolean;

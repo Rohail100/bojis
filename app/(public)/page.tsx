@@ -1,6 +1,6 @@
-import { connectDB } from "@/lib/mongodb";
-import { Product } from "@/models/Product";
-import { Category } from "@/models/Category";
+import { eq, and, desc } from "drizzle-orm";
+import { products, categories } from "@/db/schema";
+import { getDbAsync } from "@/db/index";
 import Link from "next/link";
 import ImagePlaceholder from "@/components/ui/image-placeholder";
 import ProductImage from "@/components/ui/product-image";
@@ -9,16 +9,21 @@ import CategoryCard from "@/components/category-card";
 export const revalidate = 3600;
 
 export default async function Home() {
-  await connectDB();
+  const db = await getDbAsync();
 
-  const featured = await Product.findOne({ active: true, featured: true })
-    .sort({ createdAt: -1 })
-    .lean();
+  const featured = await db
+    .select()
+    .from(products)
+    .where(and(eq(products.featured, 1), eq(products.active, 1)))
+    .get();
 
-  const categories = await Category.find({ active: true })
-    .sort({ priority: 1, name: 1 })
+  const cats = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.active, 1))
+    .orderBy(categories.priority, categories.name)
     .limit(3)
-    .lean();
+    .all();
 
   return (
     <>
@@ -48,8 +53,8 @@ export default async function Home() {
               {featured?.imageKey ? (
                 <div className="relative w-80 h-80">
                   <ProductImage
-                    imageKey={(featured as any).imageKey}
-                    alt={(featured as any).title}
+                    imageKey={featured.imageKey}
+                    alt={featured.title}
                     className="w-80 h-80"
                     priority
                   />
@@ -62,14 +67,14 @@ export default async function Home() {
         </div>
       </section>
 
-      {categories.length > 0 && (
+      {cats.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 pb-20">
           <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
             Shop by Category
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map((cat: any) => (
-              <CategoryCard key={cat._id.toString()} slug={cat.slug} name={cat.name} imageKey={cat.imageKey} />
+            {cats.map((cat) => (
+              <CategoryCard key={cat.id} slug={cat.slug} name={cat.name} imageKey={cat.imageKey} />
             ))}
           </div>
           <div className="text-center mt-8">

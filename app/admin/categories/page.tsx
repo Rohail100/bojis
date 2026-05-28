@@ -1,5 +1,5 @@
-import { connectDB } from "@/lib/mongodb";
-import { Category } from "@/models/Category";
+import { categories } from "@/db/schema";
+import { getDb } from "@/db/index";
 import { withAdmin } from "@/lib/admin";
 import CategoryList from "@/components/admin/category-list";
 import Link from "next/link";
@@ -8,11 +8,14 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminCategories() {
   await withAdmin();
-  await connectDB();
 
-  const categories = await Category.find()
-    .sort({ priority: 1, name: 1 })
-    .lean();
+  const db = getDb();
+
+  const cats = await db
+    .select()
+    .from(categories)
+    .orderBy(categories.priority, categories.name)
+    .all();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-200 via-sky-100 to-rose-100 dark:from-gray-950 dark:via-teal-950 dark:to-gray-950">
@@ -32,7 +35,7 @@ export default async function AdminCategories() {
         </div>
 
         <CategoryList
-          categories={JSON.parse(JSON.stringify(categories))}
+          categories={JSON.parse(JSON.stringify(cats))}
         />
       </div>
     </div>

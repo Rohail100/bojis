@@ -7,15 +7,15 @@ import Image from "next/image";
 import { getImageUrl } from "@/lib/r2";
 
 interface ProductData {
-  _id: string;
+  id: number;
   title: string;
   slug: string;
   description: string;
   price: number;
   category: string;
-  imageKey?: string;
-  active: boolean;
-  featured: boolean;
+  imageKey?: string | null;
+  active: number;
+  featured: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,7 +33,7 @@ export default function ProductList({
   categories: CategoryData[];
 }) {
   const [showAddForm, setShowAddForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   return (
     <>
@@ -72,9 +72,9 @@ export default function ProductList({
           <p className="text-gray-500 dark:text-gray-500 text-center py-8">No products yet</p>
         ) : (
           products.map((p) =>
-            editingId === p._id ? (
+            editingId === p.id ? (
               <div
-                key={p._id}
+                key={p.id}
                 className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4"
               >
                 <ProductForm
@@ -85,7 +85,7 @@ export default function ProductList({
               </div>
             ) : (
               <div
-                key={p._id}
+                key={p.id}
                 className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4 flex items-center justify-between"
               >
                 <div className="flex items-center gap-4">
@@ -114,7 +114,7 @@ export default function ProductList({
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <form action={toggleProduct.bind(null, p._id)}>
+                  <form action={toggleProduct.bind(null, p.id)}>
                     <button
                       type="submit"
                       className={`px-3 py-1 rounded-lg text-sm transition ${
@@ -126,7 +126,7 @@ export default function ProductList({
                       {p.active ? "Active" : "Inactive"}
                     </button>
                   </form>
-                  <form action={setFeaturedProduct.bind(null, p._id)}>
+                  <form action={setFeaturedProduct.bind(null, p.id)}>
                     <button
                       type="submit"
                       className={`px-3 py-1 rounded-lg text-sm transition ${
@@ -139,12 +139,12 @@ export default function ProductList({
                     </button>
                   </form>
                   <button
-                    onClick={() => setEditingId(p._id)}
+                    onClick={() => setEditingId(p.id)}
                     className="px-3 py-1 rounded-lg text-sm text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
                   >
                     Edit
                   </button>
-                  <form action={deleteProduct.bind(null, p._id)}>
+                  <form action={deleteProduct.bind(null, p.id)}>
                     <button
                       type="submit"
                       className="px-3 py-1 rounded-lg text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition"

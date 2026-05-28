@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-const BUCKET_BINDING = "BOJIS_BUCKET";
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ key: string[] }> }
@@ -15,9 +13,10 @@ export async function GET(
   let bucket: R2Bucket | null = null;
   try {
     const ctx = getCloudflareContext({ async: false });
-    bucket = (ctx.env as Record<string, unknown>)[BUCKET_BINDING] as R2Bucket | undefined ?? null;
+    bucket = ctx.env.BOJIS_BUCKET;
   } catch {
     // Not running in Cloudflare Workers context
+    return new Response("Image service unavailable", { status: 503 });
   }
 
   if (!bucket) {
@@ -25,7 +24,9 @@ export async function GET(
   }
 
   const object = await bucket.get(decodeURIComponent(r2Key));
-  if (!object) notFound();
+  if (!object) {
+    return notFound();
+  }
 
   const headers = new Headers();
   headers.set("etag", object.httpEtag);

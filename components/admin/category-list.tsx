@@ -5,12 +5,12 @@ import CategoryForm from "./category-form";
 import { deleteCategory, toggleCategory } from "@/actions/categories";
 
 interface CategoryData {
-  _id: string;
+  id: number;
   name: string;
   slug: string;
   priority: number;
-  active: boolean;
-  imageKey?: string;
+  active: number;
+  imageKey?: string | null;
 }
 
 export default function CategoryList({
@@ -19,7 +19,7 @@ export default function CategoryList({
   categories: CategoryData[];
 }) {
   const [showAddForm, setShowAddForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   return (
     <>
@@ -55,9 +55,9 @@ export default function CategoryList({
           <p className="text-gray-500 dark:text-gray-500 text-center py-8">No categories yet</p>
         ) : (
           categories.map((c) =>
-            editingId === c._id ? (
+            editingId === c.id ? (
               <div
-                key={c._id}
+                key={c.id}
                 className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4"
               >
                 <CategoryForm
@@ -67,7 +67,7 @@ export default function CategoryList({
               </div>
             ) : (
               <div
-                key={c._id}
+                key={c.id}
                 className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4 flex items-center justify-between"
               >
                 <div>
@@ -77,7 +77,7 @@ export default function CategoryList({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <form action={toggleCategory.bind(null, c._id)}>
+                  <form action={toggleCategory.bind(null, c.id)}>
                     <button
                       type="submit"
                       className={`px-3 py-1 rounded-lg text-sm transition ${
@@ -90,12 +90,12 @@ export default function CategoryList({
                     </button>
                   </form>
                   <button
-                    onClick={() => setEditingId(c._id)}
+                    onClick={() => setEditingId(c.id)}
                     className="px-3 py-1 rounded-lg text-sm text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
                   >
                     Edit
                   </button>
-                  <form action={deleteCategory.bind(null, c._id)}>
+                  <form action={deleteCategory.bind(null, c.id)}>
                     <button
                       type="submit"
                       className="px-3 py-1 rounded-lg text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition"

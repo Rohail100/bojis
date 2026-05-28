@@ -25,6 +25,14 @@
 			"bucket_name": "bojis-hub"
 		}
 	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "bojis-hub",
+			"database_id": "e8b2ca8c-94b5-46ac-b03d-9addfaf63205",
+			"migrations_dir": "migrations"
+		}
+	],
 	"observability": {
 		"enabled": true
 	}

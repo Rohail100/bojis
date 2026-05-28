@@ -1,6 +1,6 @@
-import { connectDB } from "@/lib/mongodb";
-import { Product } from "@/models/Product";
-import { Category } from "@/models/Category";
+import { eq, desc } from "drizzle-orm";
+import { products, categories } from "@/db/schema";
+import { getDb } from "@/db/index";
 import { withAdmin } from "@/lib/admin";
 import ProductList from "@/components/admin/product-list";
 import Link from "next/link";
@@ -9,12 +9,21 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProducts() {
   await withAdmin();
-  await connectDB();
 
-  const products = await Product.find().sort({ createdAt: -1 }).lean();
-  const categories = await Category.find({ active: true })
-    .sort({ priority: 1, name: 1 })
-    .lean();
+  const db = getDb();
+
+  const items = await db
+    .select()
+    .from(products)
+    .orderBy(desc(products.createdAt))
+    .all();
+
+  const cats = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.active, 1))
+    .orderBy(categories.priority, categories.name)
+    .all();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-200 via-sky-100 to-rose-100 dark:from-gray-950 dark:via-teal-950 dark:to-gray-950">
@@ -32,8 +41,8 @@ export default async function AdminProducts() {
         </div>
 
         <ProductList
-          products={JSON.parse(JSON.stringify(products))}
-          categories={categories.map((c: any) => ({ name: c.name, slug: c.slug }))}
+          products={JSON.parse(JSON.stringify(items))}
+          categories={cats.map((c) => ({ name: c.name, slug: c.slug }))}
         />
       </div>
     </div>

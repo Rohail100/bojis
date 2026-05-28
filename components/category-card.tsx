@@ -1,5 +1,6 @@
-import { connectDB } from "@/lib/mongodb";
-import { Product } from "@/models/Product";
+import { eq, count } from "drizzle-orm";
+import { products } from "@/db/schema";
+import { getDbAsync } from "@/db/index";
 import Link from "next/link";
 import ProductImage from "@/components/ui/product-image";
 
@@ -10,10 +11,15 @@ export default async function CategoryCard({
 }: {
   slug: string;
   name: string;
-  imageKey?: string;
+  imageKey?: string | null;
 }) {
-  await connectDB();
-  const count = await Product.countDocuments({ category: slug, active: true });
+  const db = await getDbAsync();
+  const result = await db
+    .select({ value: count() })
+    .from(products)
+    .where(eq(products.category, slug))
+    .get();
+  const itemCount = result?.value ?? 0;
 
   return (
     <Link
@@ -24,7 +30,7 @@ export default async function CategoryCard({
       <div className="p-4">
         <h3 className="font-semibold uppercase text-sm text-gray-900 dark:text-white">{name}</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          {count} {count === 1 ? "item" : "items"}
+          {itemCount} {itemCount === 1 ? "item" : "items"}
         </p>
       </div>
     </Link>

@@ -11,11 +11,11 @@ interface CategoryFormData {
   name: string;
   slug: string;
   priority: number;
-  imageKey?: string;
+  imageKey?: string | null;
 }
 
 interface CategoryFormProps {
-  initialData?: CategoryFormData & { _id: string };
+  initialData?: CategoryFormData & { id: number };
   onSuccess: () => void;
 }
 
@@ -78,7 +78,7 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
     setLoading(true);
     formData.set("imageKey", imageKey);
     if (isEdit) {
-      await updateCategory(initialData._id, formData);
+      await updateCategory(initialData.id, formData);
     } else {
       await createCategory(formData);
     }

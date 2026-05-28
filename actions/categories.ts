@@ -1,8 +1,9 @@
 "use server";
 
 import crypto from "crypto";
-import { connectDB } from "@/lib/mongodb";
-import { Category } from "@/models/Category";
+import { eq, and } from "drizzle-orm";
+import { categories } from "@/db/schema";
+import { getDb } from "@/db/index";
 import { withAdmin } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
 import { deleteFromR2 } from "@/lib/r2";
@@ -22,58 +23,89 @@ export async function createCategory(formData: FormData) {
   const priority = parseInt(formData.get("priority") as string) || 0;
   const imageKey = (formData.get("imageKey") as string) || undefined;
 
-  await connectDB();
+  const db = getDb();
 
-  const conflict = await Category.findOne({ slug }).select("_id").lean();
+  const conflict = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .where(eq(categories.slug, slug))
+    .get();
   if (conflict) slug += "-" + crypto.randomUUID().slice(0, 8);
 
-  await Category.create({ name, slug, priority, imageKey });
+  const now = new Date().toISOString();
+  await db
+    .insert(categories)
+    .values({
+      name,
+      slug,
+      priority,
+      active: 1,
+      imageKey,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
 
   revalidatePath("/");
   revalidatePath("/categories");
   revalidatePath("/admin/categories");
 }
 
-export async function updateCategory(id: string, formData: FormData) {
+export async function updateCategory(id: number, formData: FormData) {
   await withAdmin();
 
   const name = formData.get("name") as string;
   const priority = parseInt(formData.get("priority") as string) || 0;
   const imageKey = formData.get("imageKey") as string;
 
-  await connectDB();
+  const db = getDb();
 
-  const existing = await Category.findById(id).lean() as any;
+  const existing = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.id, id))
+    .get();
   if (existing?.imageKey && existing.imageKey !== imageKey) {
     await deleteFromR2(existing.imageKey);
   }
 
-  await Category.findByIdAndUpdate(id, { name, priority, imageKey: imageKey || undefined });
+  await db
+    .update(categories)
+    .set({ name, priority, imageKey: imageKey || undefined, updatedAt: new Date().toISOString() })
+    .where(eq(categories.id, id))
+    .run();
 
   revalidatePath("/");
   revalidatePath("/categories");
   revalidatePath("/admin/categories");
 }
 
-export async function deleteCategory(id: string) {
+export async function deleteCategory(id: number) {
   await withAdmin();
 
-  await connectDB();
-  await Category.findByIdAndDelete(id);
+  const db = getDb();
+  await db.delete(categories).where(eq(categories.id, id)).run();
 
   revalidatePath("/");
   revalidatePath("/categories");
   revalidatePath("/admin/categories");
 }
 
-export async function toggleCategory(id: string) {
+export async function toggleCategory(id: number) {
   await withAdmin();
 
-  await connectDB();
-  const category = await Category.findById(id);
-  if (category) {
-    category.active = !category.active;
-    await category.save();
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.id, id))
+    .get();
+  if (existing) {
+    await db
+      .update(categories)
+      .set({ active: existing.active ? 0 : 1, updatedAt: new Date().toISOString() })
+      .where(eq(categories.id, id))
+      .run();
   }
 
   revalidatePath("/");

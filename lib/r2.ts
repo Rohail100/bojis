@@ -1,11 +1,9 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-const BUCKET_BINDING = "BOJIS_BUCKET";
-
 function getBucket(): R2Bucket | null {
   try {
     const ctx = getCloudflareContext({ async: false });
-    return (ctx.env as Record<string, unknown>)[BUCKET_BINDING] as R2Bucket | undefined ?? null;
+    return ctx.env.BOJIS_BUCKET;
   } catch {
     return null;
   }
@@ -13,7 +11,7 @@ function getBucket(): R2Bucket | null {
 
 const ASSET_URL = process.env.NEXT_PUBLIC_ASSET_URL || "/api/images";
 
-export function getImageUrl(key: string | undefined): string {
+export function getImageUrl(key: string | null | undefined): string {
   if (!key) return "";
   return `${ASSET_URL}/${key}`;
 }

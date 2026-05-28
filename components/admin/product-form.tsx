@@ -18,12 +18,12 @@ interface ProductFormData {
   description: string;
   price: number;
   category: string;
-  imageKey?: string;
+  imageKey?: string | null;
 }
 
 interface ProductFormProps {
   categories?: CategoryOption[];
-  initialData?: ProductFormData & { _id: string };
+  initialData?: ProductFormData & { id: number };
   onSuccess: () => void;
 }
 
@@ -85,7 +85,7 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
     setLoading(true);
     formData.set("imageKey", imageKey);
     if (isEdit) {
-      await updateProduct(initialData._id, formData);
+      await updateProduct(initialData.id, formData);
     } else {
       await createProduct(formData);
     }

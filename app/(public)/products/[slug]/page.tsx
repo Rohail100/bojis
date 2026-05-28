@@ -1,5 +1,6 @@
-import { connectDB } from "@/lib/mongodb";
-import { Product } from "@/models/Product";
+import { eq } from "drizzle-orm";
+import { products } from "@/db/schema";
+import { getDbAsync } from "@/db/index";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ProductImage from "@/components/ui/product-image";
@@ -11,14 +12,16 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await connectDB();
+  const db = await getDbAsync();
 
   const { slug } = await params;
-  const product = await Product.findOne({ slug, active: true }).lean();
+  const product = await db
+    .select()
+    .from(products)
+    .where(eq(products.slug, slug))
+    .get();
 
-  if (!product) notFound();
-
-  const p = product as any;
+  if (!product || !product.active) notFound();
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 w-full">
@@ -32,26 +35,26 @@ export default async function ProductDetailPage({
       <div className="grid md:grid-cols-2 gap-12">
         <div>
           <ProductImage
-            imageKey={p.imageKey}
-            alt={p.title}
+            imageKey={product.imageKey}
+            alt={product.title}
             className="w-full h-80"
             priority
           />
         </div>
 
         <div className="flex flex-col justify-center">
-          {p.category && (
+          {product.category && (
             <span className="text-sm text-teal-600 dark:text-teal-400 font-medium">
-              {p.category}
+              {product.category}
             </span>
           )}
-          <h1 className="text-3xl font-bold mt-2 text-gray-900 dark:text-white">{p.title}</h1>
+          <h1 className="text-3xl font-bold mt-2 text-gray-900 dark:text-white">{product.title}</h1>
           <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-4">
-            ${p.price.toFixed(2)}
+            ${product.price.toFixed(2)}
           </p>
-          {p.description && (
+          {product.description && (
             <p className="mt-6 text-gray-700 dark:text-gray-300 leading-relaxed">
-              {p.description}
+              {product.description}
             </p>
           )}
         </div>
