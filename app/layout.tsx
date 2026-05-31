@@ -10,7 +10,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "bojis-hub",
+  title: "bojis",
   description: "Quality products at affordable prices",
 };
 

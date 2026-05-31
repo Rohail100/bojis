@@ -33,7 +33,7 @@ export default async function Home() {
             <h1 className="text-5xl font-bold leading-tight text-gray-900 dark:text-white">
               Welcome to
               <br />
-              <span className="text-teal-600 dark:text-teal-400">bojis-hub</span>
+              <span className="text-teal-600 dark:text-teal-400">bojis</span>
             </h1>
             <p className="mt-6 text-lg text-gray-700 dark:text-gray-300 max-w-md">
               Discover quality products at affordable prices. From electronics

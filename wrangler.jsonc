@@ -1,7 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"main": ".open-next/worker.js",
-	"name": "bojis-hub",
+	"name": "bojis",
 	"compatibility_date": "2026-05-20",
 	"compatibility_flags": [
 		"nodejs_compat"
@@ -13,7 +13,7 @@
 	"services": [
 		{
 			"binding": "WORKER_SELF_REFERENCE",
-			"service": "bojis-hub"
+			"service": "bojis"
 		}
 	],
 	"images": {
@@ -22,14 +22,14 @@
 	"r2_buckets": [
 		{
 			"binding": "BOJIS_BUCKET",
-			"bucket_name": "bojis-hub"
+			"bucket_name": "bojis"
 		}
 	],
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "bojis-hub",
-			"database_id": "e8b2ca8c-94b5-46ac-b03d-9addfaf63205",
+			"database_name": "bojis",
+			"database_id": "dbacef79-68dc-4981-97c3-30e952f035a4",
 			"migrations_dir": "migrations"
 		}
 	],

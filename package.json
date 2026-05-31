@@ -1,5 +1,5 @@
 {
-  "name": "bojis-hub",
+  "name": "bojis",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,8 +12,8 @@
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply bojis-hub --local",
-    "db:migrate:remote": "wrangler d1 migrations apply bojis-hub --remote",
+    "db:migrate:local": "wrangler d1 migrations apply bojis --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bojis --remote",
     "db:push": "npm run db:generate && npm run db:migrate:local"
   },
   "dependencies": {
