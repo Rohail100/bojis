@@ -11,7 +11,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Tailwind CSS v4** — uses `@import "tailwindcss"` and `@theme inline` in `app/globals.css`. There is no `tailwind.config.js`. Do not use v3 `@tailwind` directives.
 - **ESLint v9** with flat config (`eslint.config.mjs`), not `.eslintrc`
 - **TypeScript** — path alias `@/*` maps to project root `./`
-- **Mongoose** — MongoDB ODM, schemas in `models/`
+- **Drizzle ORM** — SQLite via Cloudflare D1 (`db/schema.ts`)
 - **Built-in `crypto`** — password hashing (scrypt) + cookie signing (HMAC). No auth library.
 
 ## Commands
@@ -22,15 +22,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | `npm run build` | Production build |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm run db:generate` | Generate Drizzle migration from schema |
+| `npm run db:migrate:local` | Apply migrations to local D1 |
+| `npm run db:migrate:remote` | Apply migrations to remote D1 |
+| `npm run db:push` | Generate + apply migrations locally |
 
 Use **npm** (lockfile is `package-lock.json`).
 
 ## Setup
 
 1. Copy `.env.local.example` to `.env.local`
-2. Set `MONGODB_URI` to your MongoDB Atlas connection string
-3. Run `node scripts/hash-password.js` to generate admin password hash, paste result into `.env.local` as `ADMIN_PASSWORD_HASH`
-4. Delete `scripts/hash-password.js` after setup for security
+2. Set `ADMIN_PASSWORD_HASH` (run `node scripts/hash-password.js` to generate one, then delete the script)
+3. Run `npm run db:push` to create local D1 tables
 
 ## Structure
 
@@ -48,23 +51,26 @@ Use **npm** (lockfile is `package-lock.json`).
     - `/admin/categories` — CRUD categories (protected)
 - **`actions/`** — Server Actions (`products.ts`, `categories.ts`, `auth.ts`, `upload.ts`, `delete-image.ts`)
 - **`components/`** — Shared UI (`nav.tsx`, `footer.tsx`, `ui/*`, `admin/*`, `category-card.tsx`)
-- **`lib/`** — Utilities (`mongodb.ts`, `r2.ts`, `session.ts`, `admin.ts`)
-- **`models/`** — Mongoose schemas (`Product.ts`, `Category.ts`)
+- **`lib/`** — Utilities (`r2.ts`, `session.ts`, `admin.ts`)
+- **`db/`** — Drizzle schema + client (`schema.ts`, `index.ts`)
+- **`migrations/`** — Drizzle Kit / Wrangler SQL migrations
 
 ## Architecture Notes
 
 - Public pages with `revalidate = 3600`; product grid stays `force-dynamic` for search. Admin pages all `force-dynamic`.
 - `revalidatePath` in server actions busts cache on data changes (home, categories, product detail).
-- MongoDB connection is cached globally (`lib/mongodb.ts`) to reuse across server actions.
-- `Product.category` stores the **slug** string (not ObjectId or display name) — stable ref, fast queries, no joins.
+- D1 client via `getDb()` (sync, for dynamic routes + server actions) or `getDbAsync()` (async, for static/ISR routes) — both from `db/index.ts`.
+- `Product.category` stores the **slug** string (not FK integer) — stable ref, fast queries, no joins.
 - Category **slug is immutable** — `updateCategory` only updates `name`, `priority`, and optional `imageKey`.
-- Category schema has optional `imageKey` field — eliminates per-card `Product.findOne()` image lookup.
-- Shared `components/category-card.tsx` accepts `slug`, `name`, `imageKey?` props; runs `Product.countDocuments` internally.
-- All product queries use `.lean()` for plain JS objects.
+- Category schema has optional `imageKey` field — eliminates per-card product DB lookup for category card images.
+- Shared `components/category-card.tsx` accepts `slug`, `name`, `imageKey?` props; runs Drizzle `count()` internally.
+- All queries use Drizzle syntax (`db.select().from().where().get()`, etc.).
 - Admin auth: single password, signed cookie session (`admin_session`), 7-day expiry.
 - `withAdmin()` guard in `lib/admin.ts` — redirects to `/admin/login` if not authenticated.
 - Server Action files must have `"use server"` at the top — do not add inline `"use server"` inside functions.
 - Image upload in `actions/upload.ts` accepts a `prefix` form field (`"products"` or `"categories"`) for key path.
 - `deleteImage` server action in `actions/delete-image.ts` — removes R2 object on form image discard.
 - Admin category form (`components/admin/category-form.tsx`) is a client component with client-side compression + image upload.
+- Boolean fields in SQLite are stored as `0`/`1` integers.
+- ID type is auto-increment `integer` (not Mongo ObjectId).
 - No test framework installed. No CI configured.
