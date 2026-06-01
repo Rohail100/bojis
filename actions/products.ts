@@ -44,7 +44,6 @@ export async function createProduct(formData: FormData) {
       price,
       category,
       imageKey,
-      featured: 0,
       active: 1,
       createdAt: now,
       updatedAt: now,
@@ -93,29 +92,6 @@ export async function updateProduct(id: number, formData: FormData) {
   revalidatePath("/");
   revalidatePath("/products");
   revalidatePath(`/products/${slug}`);
-  revalidatePath("/categories");
-}
-
-export async function setFeaturedProduct(id: number) {
-  await withAdmin();
-
-  const db = getDb();
-  const now = new Date().toISOString();
-
-  await db
-    .update(products)
-    .set({ featured: 0, updatedAt: now })
-    .where(eq(products.featured, 1))
-    .run();
-
-  await db
-    .update(products)
-    .set({ featured: 1, updatedAt: now })
-    .where(eq(products.id, id))
-    .run();
-
-  revalidatePath("/");
-  revalidatePath("/products");
   revalidatePath("/categories");
 }
 

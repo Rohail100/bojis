@@ -50,7 +50,7 @@ export default async function ProductDetailPage({
           )}
           <h1 className="text-3xl font-bold mt-2 text-gray-900 dark:text-white">{product.title}</h1>
           <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-4">
-            ${product.price.toFixed(2)}
+            PKR {product.price.toFixed(2)}
           </p>
           {product.description && (
             <p className="mt-6 text-gray-700 dark:text-gray-300 leading-relaxed">

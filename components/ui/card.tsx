@@ -31,7 +31,7 @@ export default function ProductCard({
         <h3 className="font-semibold mt-1 text-gray-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">
           {title}
         </h3>
-        <p className="text-lg font-bold mt-2 text-gray-900 dark:text-white">${price.toFixed(2)}</p>
+        <p className="text-lg font-bold mt-2 text-gray-900 dark:text-white">PKR {price.toFixed(2)}</p>
       </div>
     </Link>
   );

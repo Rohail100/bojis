@@ -15,6 +15,13 @@
       "when": 1780239238819,
       "tag": "0001_flat_eternals",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1780287721845,
+      "tag": "0002_windy_morlun",
+      "breakpoints": true
     }
   ]
 }

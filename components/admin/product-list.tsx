@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import ProductForm from "./product-form";
-import { deleteProduct, toggleProduct, setFeaturedProduct } from "@/actions/products";
+import { deleteProduct, toggleProduct } from "@/actions/products";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/r2";
 
@@ -15,7 +15,6 @@ interface ProductData {
   category: string;
   imageKey?: string | null;
   active: number;
-  featured: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -109,7 +108,7 @@ export default function ProductList({
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">{p.title}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      ${p.price.toFixed(2)} &middot; {p.category || "No category"}
+                      PKR {p.price.toFixed(2)} &middot; {p.category || "No category"}
                     </p>
                   </div>
                 </div>
@@ -124,18 +123,6 @@ export default function ProductList({
                       }`}
                     >
                       {p.active ? "Active" : "Inactive"}
-                    </button>
-                  </form>
-                  <form action={setFeaturedProduct.bind(null, p.id)}>
-                    <button
-                      type="submit"
-                      className={`px-3 py-1 rounded-lg text-sm transition ${
-                        p.featured
-                          ? "text-amber-500 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50"
-                          : "text-gray-500 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700"
-                      }`}
-                    >
-                      {p.featured ? "★ Featured" : "☆ Feature"}
                     </button>
                   </form>
                   <button

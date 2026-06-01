@@ -1,9 +1,8 @@
-import { eq, and } from "drizzle-orm";
-import { products, categories, settings } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { getBannerSettings } from "@/lib/settings";
+import { categories } from "@/db/schema";
 import { getDbAsync } from "@/db/index";
 import Link from "next/link";
-import ImagePlaceholder from "@/components/ui/image-placeholder";
-import ProductImage from "@/components/ui/product-image";
 import CategoryCard from "@/components/category-card";
 import HeroBanner from "@/components/hero-banner";
 
@@ -12,13 +11,7 @@ export const revalidate = 3600;
 export default async function Home() {
   const db = await getDbAsync();
 
-  const banner = await db.select().from(settings).where(eq(settings.id, 1)).get();
-
-  const featured = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.featured, 1), eq(products.active, 1)))
-    .get();
+  const banner = await getBannerSettings();
 
   const cats = await db
     .select()
@@ -40,46 +33,6 @@ export default async function Home() {
         socialInstagram={banner?.socialInstagram}
         socialWhatsapp={banner?.socialWhatsapp}
       />
-
-      <section className="max-w-6xl mx-auto px-4 pt-16 pb-20">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h1 className="text-5xl font-bold leading-tight text-gray-900 dark:text-white">
-              Welcome to
-              <br />
-              <span className="text-teal-600 dark:text-teal-400">bojis</span>
-            </h1>
-            <p className="mt-6 text-lg text-gray-700 dark:text-gray-300 max-w-md">
-              Discover quality products at affordable prices. From electronics
-              to accessories, we have what you need.
-            </p>
-            <div className="mt-8 flex gap-4">
-              <Link
-                href="/products"
-                className="bg-teal-600 dark:bg-teal-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-teal-700 dark:hover:bg-teal-600 transition"
-              >
-                Shop All
-              </Link>
-            </div>
-          </div>
-          <div className="flex justify-center">
-            <div className="w-80 h-80 bg-white/60 dark:bg-gray-800/60 rounded-3xl shadow-xl overflow-hidden flex items-center justify-center">
-              {featured?.imageKey ? (
-                <div className="relative w-80 h-80">
-                  <ProductImage
-                    imageKey={featured.imageKey}
-                    alt={featured.title}
-                    className="w-80 h-80"
-                    priority
-                  />
-                </div>
-              ) : (
-                <ImagePlaceholder className="w-48 h-48" />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {cats.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 py-16">
