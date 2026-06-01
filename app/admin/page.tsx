@@ -30,6 +30,13 @@ export default async function AdminDashboard() {
             <h2 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Categories</h2>
             <p className="text-gray-600 dark:text-gray-400">Manage product categories</p>
           </Link>
+          <Link
+            href="/admin/settings"
+            className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow p-6 hover:shadow-lg transition"
+          >
+            <h2 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Settings</h2>
+            <p className="text-gray-600 dark:text-gray-400">Configure site settings and banner</p>
+          </Link>
         </div>
       </div>
     </div>

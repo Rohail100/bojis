@@ -24,3 +24,16 @@ export const categories = sqliteTable("categories", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const settings = sqliteTable("settings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  headline: text("headline").notNull().default(""),
+  subheadline: text("subheadline").notNull().default(""),
+  ctaText: text("cta_text").notNull().default("Shop Now"),
+  ctaLink: text("cta_link").notNull().default("/products"),
+  imageKey: text("image_key"),
+  socialFacebook: text("social_facebook").default(""),
+  socialInstagram: text("social_instagram").default(""),
+  socialWhatsapp: text("social_whatsapp").default(""),
+  updatedAt: text("updated_at").notNull(),
+});

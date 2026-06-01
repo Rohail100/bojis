@@ -8,6 +8,13 @@
       "when": 1779646110270,
       "tag": "0000_faulty_ultimo",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1780239238819,
+      "tag": "0001_flat_eternals",
+      "breakpoints": true
     }
   ]
 }
