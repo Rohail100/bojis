@@ -54,7 +54,7 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
 
       const formData = new FormData();
       formData.append("file", compressed, `${Date.now()}.webp`);
-      formData.append("prefix", "categories");
+      formData.append("prefix", "settings");
 
       const result = await uploadImage(formData);
       setImageKey(result.key);
