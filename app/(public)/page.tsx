@@ -32,6 +32,7 @@ export default async function Home() {
         socialFacebook={banner?.socialFacebook}
         socialInstagram={banner?.socialInstagram}
         socialWhatsapp={banner?.socialWhatsapp}
+        socialWhatsappUk={banner?.socialWhatsappUk}
       />
 
       {cats.length > 0 && (

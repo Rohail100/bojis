@@ -17,6 +17,7 @@ interface BannerSettings {
   socialFacebook: string;
   socialInstagram: string;
   socialWhatsapp: string;
+  socialWhatsappUk: string;
 }
 
 interface SettingsFormProps {
@@ -225,6 +226,15 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
               defaultValue={initialData?.socialWhatsapp}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
               placeholder="+923001234567"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">WhatsApp Number UK</label>
+            <input
+              name="socialWhatsappUk"
+              defaultValue={initialData?.socialWhatsappUk}
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+              placeholder="+447700123456"
             />
           </div>
         </div>

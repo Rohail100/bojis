@@ -1,6 +1,7 @@
 import { withAdmin } from "@/lib/admin";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme-toggle";
+import HomeIcon from "@/components/ui/icons/home";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,16 @@ export default async function AdminDashboard() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-teal-100 dark:hover:bg-teal-900 hover:text-teal-600 dark:hover:text-teal-400 transition"
+              aria-label="Home"
+            >
+              <HomeIcon />
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

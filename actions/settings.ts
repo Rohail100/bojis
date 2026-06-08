@@ -23,6 +23,7 @@ export async function updateBannerSettings(formData: FormData) {
   const socialFacebook = String(formData.get("socialFacebook") ?? "");
   const socialInstagram = String(formData.get("socialInstagram") ?? "");
   const socialWhatsapp = String(formData.get("socialWhatsapp") ?? "");
+  const socialWhatsappUk = String(formData.get("socialWhatsappUk") ?? "");
 
   const db = getDb();
   const now = new Date().toISOString();
@@ -38,6 +39,7 @@ export async function updateBannerSettings(formData: FormData) {
       socialFacebook,
       socialInstagram,
       socialWhatsapp,
+      socialWhatsappUk,
       updatedAt: now,
     })
     .onConflictDoUpdate({
@@ -51,6 +53,7 @@ export async function updateBannerSettings(formData: FormData) {
         socialFacebook,
         socialInstagram,
         socialWhatsapp,
+        socialWhatsappUk,
         updatedAt: now,
       },
     })

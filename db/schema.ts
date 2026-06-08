@@ -34,5 +34,6 @@ export const settings = sqliteTable("settings", {
   socialFacebook: text("social_facebook").default(""),
   socialInstagram: text("social_instagram").default(""),
   socialWhatsapp: text("social_whatsapp").default(""),
+  socialWhatsappUk: text("social_whatsapp_uk").default(""),
   updatedAt: text("updated_at").notNull(),
 });

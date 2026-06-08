@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `social_whatsapp_uk` text DEFAULT '';

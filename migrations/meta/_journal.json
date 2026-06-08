@@ -22,6 +22,13 @@
       "when": 1780287721845,
       "tag": "0002_windy_morlun",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1780724305022,
+      "tag": "0003_lovely_whirlwind",
+      "breakpoints": true
     }
   ]
 }
