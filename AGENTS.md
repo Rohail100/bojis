@@ -49,9 +49,11 @@ Use **npm** (lockfile is `package-lock.json`).
     - `/admin` — Dashboard (protected, has ThemeToggle)
     - `/admin/products` — CRUD products (protected)
     - `/admin/categories` — CRUD categories (protected)
-- **`actions/`** — Server Actions (`products.ts`, `categories.ts`, `auth.ts`, `upload.ts`, `delete-image.ts`)
-- **`components/`** — Shared UI (`nav.tsx`, `footer.tsx`, `ui/*`, `admin/*`, `category-card.tsx`)
-- **`lib/`** — Utilities (`r2.ts`, `session.ts`, `admin.ts`)
+    - `/admin/settings` — Banner + social links management (protected)
+- **`actions/`** — Server Actions (`products.ts`, `categories.ts`, `auth.ts`, `settings.ts`, `upload.ts`, `delete-image.ts`)
+- **`components/`** — Shared UI (`nav.tsx`, `footer.tsx`, `hero-banner.tsx`, `category-card.tsx`, `ui/*`, `admin/*`, `ui/icons/*`)
+  - `components/ui/icons/` — Reusable SVG icon components (`facebook.tsx`, `instagram.tsx`, `whatsapp.tsx`, `home.tsx`)
+- **`lib/`** — Utilities (`r2.ts`, `session.ts`, `admin.ts`, `settings.ts`)
 - **`db/`** — Drizzle schema + client (`schema.ts`, `index.ts`)
 - **`migrations/`** — Drizzle Kit / Wrangler SQL migrations
 
@@ -71,6 +73,13 @@ Use **npm** (lockfile is `package-lock.json`).
 - Image upload in `actions/upload.ts` accepts a `prefix` form field (`"products"` or `"categories"`) for key path.
 - `deleteImage` server action in `actions/delete-image.ts` — removes R2 object on form image discard.
 - Admin category form (`components/admin/category-form.tsx`) is a client component with client-side compression + image upload.
+- Settings stored in single-row `settings` table (id=1) with banner fields (headline, subheadline, ctaText/Link, imageKey) and social fields (socialFacebook/Instagram/Whatsapp/WhatsappUk, updatedAt).
+- `react.cache()` in shared `lib/settings.ts` deduplicates DB calls across layout (footer) and page (hero banner) within one render pass.
+- `onConflictDoUpdate()` for atomic single-query upsert in settings server action — no race conditions.
+- Social links are optional; components use conditional rendering (`&&`) to hide empty sections.
+- Currency displayed as `PKR` (Pakistani Rupee).
+- UK WhatsApp (`socialWhatsappUk`) uses a "UK" badge overlay on the icon circle in both hero-banner and footer.
+- Active link in `nav.tsx`: `usePathname()` + `isActive()` helper, applies teal + semibold styling.
 - Boolean fields in SQLite are stored as `0`/`1` integers.
 - ID type is auto-increment `integer` (not Mongo ObjectId).
 - No test framework installed. No CI configured.
