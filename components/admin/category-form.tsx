@@ -3,9 +3,11 @@
 import { createCategory, updateCategory } from "@/actions/categories";
 import { uploadImage } from "@/actions/upload";
 import { deleteImage } from "@/actions/delete-image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import imageCompression from "browser-image-compression";
 import { getImageUrl } from "@/lib/r2";
+import CropModal from "./crop-modal";
 
 interface CategoryFormData {
   name: string;
@@ -22,11 +24,13 @@ interface CategoryFormProps {
 export default function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(
-    initialData?.imageKey ? getImageUrl(initialData.imageKey) : null
-  );
-  const [imageKey, setImageKey] = useState(initialData?.imageKey || "");
+  const initialKey = initialData?.imageKey || "";
+  const [imageKey, setImageKey] = useState(initialKey);
   const [error, setError] = useState<string | null>(null);
+  const [showCrop, setShowCrop] = useState(false);
+  const submittedRef = useRef(false);
+  const imageKeyRef = useRef(imageKey);
+  imageKeyRef.current = imageKey;
 
   const isEdit = !!initialData;
 
@@ -45,9 +49,6 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
         fileType: "image/webp",
       });
 
-      const previewUrl = URL.createObjectURL(compressed);
-      setPreview(previewUrl);
-
       const formData = new FormData();
       formData.append("file", compressed, `${Date.now()}.webp`);
       formData.append("prefix", "categories");
@@ -56,7 +57,6 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
       setImageKey(result.key);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
-      setPreview(null);
     } finally {
       setUploading(false);
     }
@@ -64,18 +64,53 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
 
   async function removeImage() {
     if (imageKey) {
-      const isNewUpload = isEdit && initialData?.imageKey && imageKey !== initialData.imageKey;
-      if (!isEdit || isNewUpload) {
+      const wasPersisted = isEdit && initialKey === imageKey;
+      if (!wasPersisted) {
         await deleteImage(imageKey);
       }
     }
-    setPreview(null);
     setImageKey("");
     setError(null);
   }
 
+  async function handleCropComplete(blob: Blob) {
+    const oldKey = imageKey;
+
+    const file = new File([blob], `${Date.now()}.webp`, { type: "image/webp" });
+    const formData = new FormData();
+    formData.append("file", file);
+    const result = await uploadImage(formData);
+    setImageKey(result.key);
+
+    const wasPersisted = isEdit && initialKey === oldKey;
+    if (!wasPersisted && oldKey) {
+      await deleteImage(oldKey);
+    }
+
+    setShowCrop(false);
+  }
+
+  async function handleCancel() {
+    if (imageKey && imageKey !== initialKey) {
+      await deleteImage(imageKey);
+    }
+    submittedRef.current = true;
+    onSuccess();
+  }
+
+  useEffect(() => {
+    return () => {
+      if (submittedRef.current) return;
+      const key = imageKeyRef.current;
+      if (key && key !== initialKey) {
+        deleteImage(key).catch(() => {});
+      }
+    };
+  }, []);
+
   async function handleSubmit(formData: FormData) {
     setLoading(true);
+    submittedRef.current = true;
     formData.set("imageKey", imageKey);
     if (isEdit) {
       await updateCategory(initialData.id, formData);
@@ -93,11 +128,13 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
           Image (optional)
         </label>
         <div className="flex items-start gap-4">
-          {preview ? (
-            <div
-              className="relative w-32 h-32 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 bg-cover bg-center"
-              style={{ backgroundImage: `url(${preview})` }}
-            >
+          {imageKey ? (
+            <div className="relative w-32 h-32 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700">
+              <img
+                src={getImageUrl(imageKey)}
+                alt="Category"
+                className="w-full h-full object-cover"
+              />
               <button
                 type="button"
                 onClick={removeImage}
@@ -105,6 +142,15 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCrop(true)}
+                className="absolute bottom-1 right-1 p-1 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
               </button>
             </div>
@@ -130,7 +176,7 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
             {error && (
               <p className="text-sm text-red-500">{error}</p>
             )}
-            {!preview && !uploading && (
+            {!imageKey && !uploading && (
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Supported formats: JPEG, PNG, GIF, WebP.<br />Images will be compressed to optimize loading times.
               </p>
@@ -197,13 +243,22 @@ export default function CategoryForm({ initialData, onSuccess }: CategoryFormPro
         {isEdit && (
           <button
             type="button"
-            onClick={onSuccess}
+            onClick={handleCancel}
             className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition"
           >
             Cancel
           </button>
         )}
       </div>
+
+      {showCrop && createPortal(
+        <CropModal
+          imageUrl={getImageUrl(imageKey)}
+          onCropComplete={handleCropComplete}
+          onClose={() => setShowCrop(false)}
+        />,
+        document.body
+      )}
     </form>
   );
 }

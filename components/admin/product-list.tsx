@@ -13,7 +13,7 @@ interface ProductData {
   description: string;
   price: number;
   category: string;
-  imageKey?: string | null;
+  imageKeys?: string | null;
   active: number;
   createdAt: string;
   updatedAt: string;
@@ -88,23 +88,27 @@ export default function ProductList({
                 className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-xl shadow p-4 flex items-center justify-between"
               >
                 <div className="flex items-center gap-4">
-                  {p.imageKey ? (
-                    <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-700">
-                      <Image
-                        src={getImageUrl(p.imageKey)}
-                        alt={p.title}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                      <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                  )}
+                  {(() => {
+                    const keys: string[] = JSON.parse(p.imageKeys || "[]");
+                    const firstKey = keys[0];
+                    return firstKey ? (
+                      <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-700">
+                        <Image
+                          src={getImageUrl(firstKey)}
+                          alt={p.title}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                        <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                    );
+                  })()}
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">{p.title}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">

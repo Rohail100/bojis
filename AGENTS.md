@@ -66,13 +66,17 @@ Use **npm** (lockfile is `package-lock.json`).
 - Category **slug is immutable** — `updateCategory` only updates `name`, `priority`, and optional `imageKey`.
 - Category schema has optional `imageKey` field — eliminates per-card product DB lookup for category card images.
 - Shared `components/category-card.tsx` accepts `slug`, `name`, `imageKey?` props; runs Drizzle `count()` internally.
+- Product images stored as JSON array in `imageKeys` column (text, default `"[]"`). First image (`imageKeys[0]`) serves as thumbnail in cards/lists.
+- `updateProduct` diffs old vs new `imageKeys` arrays and deletes removed keys from R2. `deleteProduct` iterates and deletes all keys from R2.
 - All queries use Drizzle syntax (`db.select().from().where().get()`, etc.).
 - Admin auth: single password, signed cookie session (`admin_session`), 7-day expiry.
 - `withAdmin()` guard in `lib/admin.ts` — redirects to `/admin/login` if not authenticated.
 - Server Action files must have `"use server"` at the top — do not add inline `"use server"` inside functions.
 - Image upload in `actions/upload.ts` accepts a `prefix` form field (`"products"` or `"categories"`) for key path.
+- `ProductImage` accepts `fill` prop (default `false`). `fill={true}` → `object-fill`, `fill={false}` → `object-contain`. Default `className="w-full aspect-square"`. Banner consumers pass explicit `fill`.
 - `deleteImage` server action in `actions/delete-image.ts` — removes R2 object on form image discard.
 - Admin category form (`components/admin/category-form.tsx`) is a client component with client-side compression + image upload.
+- Crop modal (`components/admin/crop-modal.tsx`) uses `w-fit max-w-[calc(100vw-2rem)]` + `max-h-[85vh]` — widths to the image, capped at viewport minus margins.
 - Settings stored in single-row `settings` table (id=1) with banner fields (headline, subheadline, ctaText/Link, imageKey) and social fields (socialFacebook/Instagram/Whatsapp/WhatsappUk, updatedAt).
 - `react.cache()` in shared `lib/settings.ts` deduplicates DB calls across layout (footer) and page (hero banner) within one render pass.
 - `onConflictDoUpdate()` for atomic single-query upsert in settings server action — no race conditions.

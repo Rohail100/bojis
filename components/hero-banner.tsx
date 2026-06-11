@@ -113,6 +113,7 @@ export default function HeroBanner({
                   alt="Banner"
                   className="w-full h-full"
                   priority
+                  fill
                 />
               </div>
             </div>

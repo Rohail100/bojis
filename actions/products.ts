@@ -23,7 +23,7 @@ export async function createProduct(formData: FormData) {
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
   let slug = (formData.get("slug") as string) || generateSlug(title);
-  const imageKey = (formData.get("imageKey") as string) || "";
+  const imageKeys = JSON.parse(formData.get("imageKeys") as string || "[]") as string[];
 
   const db = getDb();
 
@@ -43,7 +43,7 @@ export async function createProduct(formData: FormData) {
       description,
       price,
       category,
-      imageKey,
+      imageKeys: JSON.stringify(imageKeys),
       active: 1,
       createdAt: now,
       updatedAt: now,
@@ -63,7 +63,7 @@ export async function updateProduct(id: number, formData: FormData) {
   const price = parseFloat(formData.get("price") as string);
   const category = formData.get("category") as string;
   let slug = formData.get("slug") as string;
-  const imageKey = formData.get("imageKey") as string;
+  const imageKeys = JSON.parse(formData.get("imageKeys") as string || "[]") as string[];
 
   const db = getDb();
 
@@ -79,13 +79,17 @@ export async function updateProduct(id: number, formData: FormData) {
     .from(products)
     .where(eq(products.id, id))
     .get();
-  if (existing?.imageKey && existing.imageKey !== imageKey) {
-    await deleteFromR2(existing.imageKey);
+  if (existing) {
+    const oldKeys: string[] = JSON.parse(existing.imageKeys || "[]");
+    const removed = oldKeys.filter((k) => !imageKeys.includes(k));
+    for (const key of removed) {
+      await deleteFromR2(key);
+    }
   }
 
   await db
     .update(products)
-    .set({ title, description, price, category, slug, imageKey, updatedAt: new Date().toISOString() })
+    .set({ title, description, price, category, slug, imageKeys: JSON.stringify(imageKeys), updatedAt: new Date().toISOString() })
     .where(eq(products.id, id))
     .run();
 
@@ -104,8 +108,11 @@ export async function deleteProduct(id: number) {
     .from(products)
     .where(eq(products.id, id))
     .get();
-  if (existing?.imageKey) {
-    await deleteFromR2(existing.imageKey);
+  if (existing) {
+    const keys: string[] = JSON.parse(existing.imageKeys || "[]");
+    for (const key of keys) {
+      await deleteFromR2(key);
+    }
   }
   await db.delete(products).where(eq(products.id, id)).run();
 

@@ -7,13 +7,15 @@ interface ProductImageProps {
   alt: string;
   className?: string;
   priority?: boolean;
+  fill?: boolean;
 }
 
 export default function ProductImage({
   imageKey,
   alt,
-  className = "w-full h-48",
+  className = "w-full aspect-square",
   priority = false,
+  fill: shouldFill = false,
 }: ProductImageProps) {
   const src = getImageUrl(imageKey);
 
@@ -22,12 +24,12 @@ export default function ProductImage({
   }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`relative overflow-hidden ${className} bg-white`}>
       <Image
         src={src}
         alt={alt}
         fill
-        className="object-cover"
+        className={shouldFill ? "object-fill" : "object-contain"}
         priority={priority}
         loading={"eager"}
         unoptimized

@@ -7,7 +7,7 @@ export const products = sqliteTable("products", {
   description: text("description").notNull().default(""),
   price: real("price").notNull(),
   category: text("category").notNull().default(""),
-  imageKey: text("image_key").notNull().default(""),
+  imageKeys: text("image_keys").notNull().default("[]"),
   active: integer("active").notNull().default(1),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

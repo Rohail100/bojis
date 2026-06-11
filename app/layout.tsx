@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { BreakpointProvider } from "@/contexts/breakpoint-context";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -27,7 +28,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+          <BreakpointProvider>
+            {children}
+          </BreakpointProvider>
         </ThemeProvider>
       </body>
     </html>

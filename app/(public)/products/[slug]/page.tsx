@@ -3,7 +3,7 @@ import { products } from "@/db/schema";
 import { getDbAsync } from "@/db/index";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import ProductImage from "@/components/ui/product-image";
+import ProductGallery from "@/components/product-gallery";
 
 export const revalidate = 3600;
 
@@ -23,6 +23,11 @@ export default async function ProductDetailPage({
 
   if (!product || !product.active) notFound();
 
+  const productImages: string[] = (() => {
+    try { return JSON.parse(product.imageKeys || "[]"); }
+    catch { return []; }
+  })();
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 w-full">
       <Link
@@ -33,16 +38,9 @@ export default async function ProductDetailPage({
       </Link>
 
       <div className="grid md:grid-cols-2 gap-12">
-        <div>
-          <ProductImage
-            imageKey={product.imageKey}
-            alt={product.title}
-            className="w-full h-80"
-            priority
-          />
-        </div>
+        <ProductGallery imageKeys={productImages} alt={product.title} />
 
-        <div className="flex flex-col justify-center">
+        <div className="flex flex-col">
           {product.category && (
             <span className="text-sm text-teal-600 dark:text-teal-400 font-medium">
               {product.category}

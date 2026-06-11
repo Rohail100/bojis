@@ -3,9 +3,11 @@
 import { createProduct, updateProduct } from "@/actions/products";
 import { uploadImage } from "@/actions/upload";
 import { deleteImage } from "@/actions/delete-image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import imageCompression from "browser-image-compression";
 import { getImageUrl } from "@/lib/r2";
+import CropModal from "./crop-modal";
 
 interface CategoryOption {
   name: string;
@@ -18,7 +20,7 @@ interface ProductFormData {
   description: string;
   price: number;
   category: string;
-  imageKey?: string | null;
+  imageKeys?: string | null;
 }
 
 interface ProductFormProps {
@@ -30,60 +32,122 @@ interface ProductFormProps {
 export default function ProductForm({ categories, initialData, onSuccess }: ProductFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(
-    initialData?.imageKey ? getImageUrl(initialData.imageKey) : null
-  );
-  const [imageKey, setImageKey] = useState(initialData?.imageKey || "");
+  const initialKeys: string[] = (() => {
+    if (!initialData?.imageKeys) return [];
+    try { return JSON.parse(initialData.imageKeys); }
+    catch { return []; }
+  })();
+  const [imageKeys, setImagesKey] = useState<string[]>(initialKeys);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const submittedRef = useRef(false);
+  const imageKeysRef = useRef(imageKeys);
+  imageKeysRef.current = imageKeys;
 
   const isEdit = !!initialData;
 
-  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
     setError(null);
     setUploading(true);
 
     try {
-      const compressed = await imageCompression(file, {
-        maxSizeMB: 1,
-        maxWidthOrHeight: 1920,
-        useWebWorker: true,
-        fileType: "image/webp",
-      });
+      for (const file of Array.from(files)) {
+        const compressed = await imageCompression(file, {
+          maxSizeMB: 1,
+          maxWidthOrHeight: 1920,
+          useWebWorker: true,
+          fileType: "image/webp",
+        });
 
-      const previewUrl = URL.createObjectURL(compressed);
-      setPreview(previewUrl);
+        const formData = new FormData();
+        formData.append("file", compressed, `${Date.now()}.webp`);
 
-      const formData = new FormData();
-      formData.append("file", compressed, `${Date.now()}.webp`);
-
-      const result = await uploadImage(formData);
-      setImageKey(result.key);
+        const result = await uploadImage(formData);
+        setImagesKey((prev) => [...prev, result.key]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
-      setPreview(null);
     } finally {
       setUploading(false);
     }
   }
 
-  async function removeImage() {
-    if (imageKey) {
-      const isNewUpload = isEdit && initialData?.imageKey && imageKey !== initialData.imageKey;
-      if (!isEdit || isNewUpload) {
-        await deleteImage(imageKey);
+  async function removeImage(index: number) {
+    const key = imageKeys[index];
+    if (key) {
+      const wasPersisted = isEdit && initialKeys.includes(key);
+      if (!wasPersisted) {
+        await deleteImage(key);
       }
     }
-    setPreview(null);
-    setImageKey("");
+    setImagesKey((prev) => prev.filter((_, i) => i !== index));
     setError(null);
   }
 
+  function moveImageUp(index: number) {
+    if (index === 0) return;
+    setImagesKey((prev) => {
+      const next = [...prev];
+      [next[index - 1], next[index]] = [next[index], next[index - 1]];
+      return next;
+    });
+  }
+
+  function moveImageDown(index: number) {
+    if (index >= imageKeys.length - 1) return;
+    setImagesKey((prev) => {
+      const next = [...prev];
+      [next[index], next[index + 1]] = [next[index + 1], next[index]];
+      return next;
+    });
+  }
+
+  async function handleCropComplete(blob: Blob) {
+    if (editingIndex === null) return;
+    const oldKey = imageKeys[editingIndex];
+
+    const file = new File([blob], `${Date.now()}.webp`, { type: "image/webp" });
+    const formData = new FormData();
+    formData.append("file", file);
+    const result = await uploadImage(formData);
+
+    setImagesKey((prev) => {
+      const next = [...prev];
+      next[editingIndex] = result.key;
+      return next;
+    });
+
+    const wasPersisted = isEdit && initialKeys.includes(oldKey);
+    if (!wasPersisted) {
+      await deleteImage(oldKey);
+    }
+
+    setEditingIndex(null);
+  }
+
+  async function handleCancel() {
+    const newKeys = imageKeys.filter((k) => !initialKeys.includes(k));
+    await Promise.allSettled(newKeys.map((key) => deleteImage(key)));
+    submittedRef.current = true;
+    onSuccess();
+  }
+
+  useEffect(() => {
+    return () => {
+      if (!submittedRef.current) {
+        const newKeys = imageKeysRef.current.filter((k) => !initialKeys.includes(k));
+        for (const key of newKeys) {
+          deleteImage(key).catch(() => {});
+        }
+      }
+    };
+  }, []);
+
   async function handleSubmit(formData: FormData) {
     setLoading(true);
-    formData.set("imageKey", imageKey);
+    submittedRef.current = true;
+    formData.set("imageKeys", JSON.stringify(imageKeys));
     if (isEdit) {
       await updateProduct(initialData.id, formData);
     } else {
@@ -97,53 +161,87 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
     <form action={handleSubmit} className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Image
+          Images
         </label>
-        <div className="flex items-start gap-4">
-          {preview ? (
+        <div className="flex flex-wrap gap-3">
+          {imageKeys.map((key, i) => (
             <div
-              className="relative w-32 h-32 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 bg-cover bg-center"
-              style={{ backgroundImage: `url(${preview})` }}
+              key={i}
+              className="relative w-24 h-24 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700"
             >
+              <img
+                src={getImageUrl(key)}
+                alt={`Product image ${i + 1}`}
+                className="w-full h-full object-cover"
+              />
+              {imageKeys.length > 1 && i > 0 && (
+                <button
+                  type="button"
+                  onClick={() => moveImageUp(i)}
+                  className="absolute top-1 left-1 p-1 bg-black/50 text-white rounded-full hover:bg-black/70 transition"
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                  </svg>
+                </button>
+              )}
+              {imageKeys.length > 1 && i < imageKeys.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => moveImageDown(i)}
+                  className="absolute bottom-1 left-1 p-1 bg-black/50 text-white rounded-full hover:bg-black/70 transition"
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={removeImage}
+                onClick={() => removeImage(i)}
                 className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
+              <button
+                type="button"
+                onClick={() => setEditingIndex(i)}
+                className="absolute bottom-1 right-1 p-1 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
             </div>
-          ) : (
-            <label className="w-32 h-32 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-teal-500 dark:hover:border-teal-400 transition">
-              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span className="text-xs text-gray-500 mt-1">Upload</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileSelect}
-                className="hidden"
-                disabled={uploading}
-              />
-            </label>
-          )}
-          <div className="flex-1">
-            {uploading && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">Compressing and uploading...</p>
-            )}
-            {error && (
-              <p className="text-sm text-red-500">{error}</p>
-            )}
-            {!preview && !uploading && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Supported formats: JPEG, PNG, GIF, WebP.<br />Images will be compressed to optimize loading times.
-              </p>
-            )}
-          </div>
+          ))}
+          <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-teal-500 dark:hover:border-teal-400 transition">
+            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span className="text-xs text-gray-500 mt-1">Add</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => handleFiles(e.target.files)}
+              className="hidden"
+              disabled={uploading}
+            />
+          </label>
         </div>
+        {uploading && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Compressing and uploading...</p>
+        )}
+        {error && (
+          <p className="text-sm text-red-500 mt-2">{error}</p>
+        )}
+        {imageKeys.length === 0 && !uploading && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+            Supported formats: JPEG, PNG, GIF, WebP.<br />Images will be compressed to optimize loading times.
+          </p>
+        )}
       </div>
 
       <div>
@@ -231,13 +329,22 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
         {isEdit && (
           <button
             type="button"
-            onClick={onSuccess}
+            onClick={handleCancel}
             className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition"
           >
             Cancel
           </button>
         )}
       </div>
+
+      {editingIndex !== null && createPortal(
+        <CropModal
+          imageUrl={getImageUrl(imageKeys[editingIndex])}
+          onCropComplete={handleCropComplete}
+          onClose={() => setEditingIndex(null)}
+        />,
+        document.body
+      )}
     </form>
   );
 }
