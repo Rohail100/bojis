@@ -40,7 +40,7 @@ export default async function Home() {
           <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
             Shop by Category
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {cats.map((cat) => (
               <CategoryCard key={cat.id} slug={cat.slug} name={cat.name} imageKey={cat.imageKey} />
             ))}

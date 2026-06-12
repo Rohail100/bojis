@@ -13,6 +13,7 @@ export const products = sqliteTable("products", {
   description: text("description").notNull().default(""),
   price: real("price").notNull(),
   category: text("category").notNull().default(""),
+  brand: text("brand").notNull().default(""),
   imageKeys: jsonStringArray("image_keys").notNull().default([]),
   active: integer("active").notNull().default(1),
   createdAt: text("created_at").notNull(),
@@ -28,6 +29,14 @@ export const categories = sqliteTable("categories", {
   imageKey: text("image_key"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
+});
+
+export const productVariants = sqliteTable("product_variants", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  productId: integer("product_id").notNull(),
+  name: text("name").notNull(),
+  price: real("price").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
 });
 
 export const settings = sqliteTable("settings", {

@@ -43,6 +43,13 @@
       "when": 1781097380948,
       "tag": "0005_huge_lyja",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1781266422687,
+      "tag": "0006_boring_scream",
+      "breakpoints": true
     }
   ]
 }

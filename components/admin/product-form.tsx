@@ -14,13 +14,20 @@ interface CategoryOption {
   slug: string;
 }
 
+interface VariantData {
+  name: string;
+  price: number;
+}
+
 interface ProductFormData {
   title: string;
   slug: string;
   description: string;
   price: number;
   category: string;
+  brand: string;
   imageKeys?: string[];
+  variants?: VariantData[];
 }
 
 interface ProductFormProps {
@@ -36,6 +43,9 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
   const [imageKeys, setImagesKey] = useState<string[]>(initialKeys);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [variants, setVariants] = useState<{ name: string; price: string }[]>(
+    initialData?.variants?.map((v) => ({ name: v.name, price: String(v.price) })) ?? []
+  );
   const submittedRef = useRef(false);
   const imageKeysRef = useRef(imageKeys);
   imageKeysRef.current = imageKeys;
@@ -144,6 +154,7 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
     setLoading(true);
     submittedRef.current = true;
     formData.set("imageKeys", JSON.stringify(imageKeys));
+    formData.set("variants", JSON.stringify(variants));
     if (isEdit) {
       await updateProduct(initialData.id, formData);
     } else {
@@ -295,20 +306,83 @@ export default function ProductForm({ categories, initialData, onSuccess }: Prod
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Category
+            Brand
           </label>
-          <select
-            name="category"
-            defaultValue={initialData?.category || ""}
+          <input
+            name="brand"
+            defaultValue={initialData?.brand}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+            placeholder="Optional"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Category
+        </label>
+        <select
+          name="category"
+          defaultValue={initialData?.category || ""}
+          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
+        >
+          <option value="">None</option>
+          {categories?.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Variants
+        </label>
+        <div className="space-y-2">
+          {variants.map((v, i) => (
+            <div key={i} className="flex gap-2 items-start">
+              <input
+                type="text"
+                value={v.name}
+                onChange={(e) =>
+                  setVariants((prev) =>
+                    prev.map((x, j) => (j === i ? { ...x, name: e.target.value } : x))
+                  )
+                }
+                placeholder="e.g. Small, 1kg"
+                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none text-sm"
+              />
+              <input
+                type="number"
+                step="0.01"
+                value={v.price}
+                onChange={(e) =>
+                  setVariants((prev) =>
+                    prev.map((x, j) => (j === i ? { ...x, price: e.target.value } : x))
+                  )
+                }
+                placeholder="Price"
+                className="w-28 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setVariants((prev) => prev.filter((_, j) => j !== i))}
+                className="px-2 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setVariants((prev) => [...prev, { name: "", price: "" }])}
+            className="text-sm text-teal-600 dark:text-teal-400 hover:underline"
           >
-            <option value="">None</option>
-            {categories?.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            + Add variant
+          </button>
         </div>
       </div>
 

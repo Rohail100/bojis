@@ -6,6 +6,14 @@ import { deleteProduct, toggleProduct } from "@/actions/products";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/r2";
 
+interface VariantData {
+  id: number;
+  productId: number;
+  name: string;
+  price: number;
+  sortOrder: number;
+}
+
 interface ProductData {
   id: number;
   title: string;
@@ -13,10 +21,12 @@ interface ProductData {
   description: string;
   price: number;
   category: string;
+  brand: string;
   imageKeys: string[];
   active: number;
   createdAt: string;
   updatedAt: string;
+  variants: VariantData[];
 }
 
 interface CategoryData {

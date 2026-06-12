@@ -1,5 +1,5 @@
 import { eq, desc } from "drizzle-orm";
-import { products, categories } from "@/db/schema";
+import { products, categories, productVariants } from "@/db/schema";
 import { getDb } from "@/db/index";
 import { withAdmin } from "@/lib/admin";
 import ProductList from "@/components/admin/product-list";
@@ -25,6 +25,12 @@ export default async function AdminProducts() {
     .orderBy(categories.priority, categories.name)
     .all();
 
+  const allVariants = await db.select().from(productVariants).all();
+  const itemsWithVariants = items.map((p) => ({
+    ...p,
+    variants: allVariants.filter((v) => v.productId === p.id),
+  }));
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-200 via-sky-100 to-rose-100 dark:from-gray-950 dark:via-teal-950 dark:to-gray-950">
       <div className="max-w-4xl mx-auto px-4 py-8">
@@ -41,7 +47,7 @@ export default async function AdminProducts() {
         </div>
 
         <ProductList
-          products={items}
+          products={itemsWithVariants}
           categories={cats}
         />
       </div>
