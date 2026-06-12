@@ -23,10 +23,7 @@ export default async function ProductDetailPage({
 
   if (!product || !product.active) notFound();
 
-  const productImages: string[] = (() => {
-    try { return JSON.parse(product.imageKeys || "[]"); }
-    catch { return []; }
-  })();
+  const productImages: string[] = product.imageKeys;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 w-full">

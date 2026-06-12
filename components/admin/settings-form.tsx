@@ -14,10 +14,10 @@ interface BannerSettings {
   ctaText: string;
   ctaLink: string;
   imageKey: string | null;
-  socialFacebook: string;
-  socialInstagram: string;
-  socialWhatsapp: string;
-  socialWhatsappUk: string;
+  socialFacebook: string | null;
+  socialInstagram: string | null;
+  socialWhatsapp: string | null;
+  socialWhatsappUk: string | null;
 }
 
 interface SettingsFormProps {
@@ -205,7 +205,7 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
             <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Facebook URL</label>
             <input
               name="socialFacebook"
-              defaultValue={initialData?.socialFacebook}
+              defaultValue={initialData?.socialFacebook ?? ""}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
               placeholder="https://facebook.com/..."
             />
@@ -214,7 +214,7 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
             <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Instagram URL</label>
             <input
               name="socialInstagram"
-              defaultValue={initialData?.socialInstagram}
+              defaultValue={initialData?.socialInstagram ?? ""}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
               placeholder="https://instagram.com/..."
             />
@@ -223,7 +223,7 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
             <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">WhatsApp Number</label>
             <input
               name="socialWhatsapp"
-              defaultValue={initialData?.socialWhatsapp}
+              defaultValue={initialData?.socialWhatsapp ?? ""}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
               placeholder="+923001234567"
             />
@@ -232,7 +232,7 @@ export default function SettingsForm({ initialData }: SettingsFormProps) {
             <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">WhatsApp Number UK</label>
             <input
               name="socialWhatsappUk"
-              defaultValue={initialData?.socialWhatsappUk}
+              defaultValue={initialData?.socialWhatsappUk ?? ""}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none"
               placeholder="+447700123456"
             />

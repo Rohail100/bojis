@@ -13,7 +13,7 @@ interface ProductData {
   description: string;
   price: number;
   category: string;
-  imageKeys?: string | null;
+  imageKeys: string[];
   active: number;
   createdAt: string;
   updatedAt: string;
@@ -89,8 +89,7 @@ export default function ProductList({
               >
                 <div className="flex items-center gap-4">
                   {(() => {
-                    const keys: string[] = JSON.parse(p.imageKeys || "[]");
-                    const firstKey = keys[0];
+                    const firstKey = p.imageKeys?.[0];
                     return firstKey ? (
                       <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-700">
                         <Image

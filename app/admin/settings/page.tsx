@@ -29,7 +29,7 @@ export default async function AdminSettings() {
         </div>
         <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur rounded-2xl shadow p-6">
           <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Hero Banner</h2>
-          <SettingsForm initialData={row ? JSON.parse(JSON.stringify(row)) : undefined} />
+          <SettingsForm initialData={row ? row : undefined} />
         </div>
       </div>
     </div>

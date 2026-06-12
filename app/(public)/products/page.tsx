@@ -47,7 +47,7 @@ export default async function ProductsPage({
               slug={p.slug}
               price={p.price}
               category={p.category}
-              imageKey={(() => { try { const k: string[] = JSON.parse(p.imageKeys || "[]"); return k[0]; } catch { return undefined; } })()}
+              imageKey={p.imageKeys?.[0]}
             />
           ))}
         </div>

@@ -41,8 +41,8 @@ export default async function AdminProducts() {
         </div>
 
         <ProductList
-          products={JSON.parse(JSON.stringify(items))}
-          categories={cats.map((c) => ({ name: c.name, slug: c.slug }))}
+          products={items}
+          categories={cats}
         />
       </div>
     </div>

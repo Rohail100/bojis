@@ -20,7 +20,7 @@ interface ProductFormData {
   description: string;
   price: number;
   category: string;
-  imageKeys?: string | null;
+  imageKeys?: string[];
 }
 
 interface ProductFormProps {
@@ -32,11 +32,7 @@ interface ProductFormProps {
 export default function ProductForm({ categories, initialData, onSuccess }: ProductFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const initialKeys: string[] = (() => {
-    if (!initialData?.imageKeys) return [];
-    try { return JSON.parse(initialData.imageKeys); }
-    catch { return []; }
-  })();
+  const initialKeys = initialData?.imageKeys ?? [];
   const [imageKeys, setImagesKey] = useState<string[]>(initialKeys);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);

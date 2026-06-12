@@ -43,7 +43,7 @@ export async function createProduct(formData: FormData) {
       description,
       price,
       category,
-      imageKeys: JSON.stringify(imageKeys),
+      imageKeys,
       active: 1,
       createdAt: now,
       updatedAt: now,
@@ -80,16 +80,14 @@ export async function updateProduct(id: number, formData: FormData) {
     .where(eq(products.id, id))
     .get();
   if (existing) {
-    const oldKeys: string[] = JSON.parse(existing.imageKeys || "[]");
-    const removed = oldKeys.filter((k) => !imageKeys.includes(k));
-    for (const key of removed) {
+    for (const key of existing.imageKeys.filter((k) => !imageKeys.includes(k))) {
       await deleteFromR2(key);
     }
   }
 
   await db
     .update(products)
-    .set({ title, description, price, category, slug, imageKeys: JSON.stringify(imageKeys), updatedAt: new Date().toISOString() })
+    .set({ title, description, price, category, slug, imageKeys, updatedAt: new Date().toISOString() })
     .where(eq(products.id, id))
     .run();
 
@@ -109,8 +107,7 @@ export async function deleteProduct(id: number) {
     .where(eq(products.id, id))
     .get();
   if (existing) {
-    const keys: string[] = JSON.parse(existing.imageKeys || "[]");
-    for (const key of keys) {
+    for (const key of existing.imageKeys) {
       await deleteFromR2(key);
     }
   }

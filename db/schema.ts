@@ -1,4 +1,10 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, customType } from "drizzle-orm/sqlite-core";
+
+const jsonStringArray = customType<{ data: string[] }>({
+  dataType: () => "text",
+  fromDriver: (value: unknown) => { try { return JSON.parse(value as string) as string[]; } catch { return []; } },
+  toDriver: (value: string[]) => JSON.stringify(value),
+});
 
 export const products = sqliteTable("products", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -7,7 +13,7 @@ export const products = sqliteTable("products", {
   description: text("description").notNull().default(""),
   price: real("price").notNull(),
   category: text("category").notNull().default(""),
-  imageKeys: text("image_keys").notNull().default("[]"),
+  imageKeys: jsonStringArray("image_keys").notNull().default([]),
   active: integer("active").notNull().default(1),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

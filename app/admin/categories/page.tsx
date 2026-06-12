@@ -35,7 +35,7 @@ export default async function AdminCategories() {
         </div>
 
         <CategoryList
-          categories={JSON.parse(JSON.stringify(cats))}
+          categories={cats}
         />
       </div>
     </div>
