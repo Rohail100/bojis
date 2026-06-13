@@ -38,7 +38,7 @@ export default function VariantSelector({ variants, basePrice }: VariantSelector
         ))}
       </div>
       <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-4">
-        PKR {activePrice.toFixed(2)}
+        PKR {activePrice.toFixed(0)}
       </p>
     </div>
   );

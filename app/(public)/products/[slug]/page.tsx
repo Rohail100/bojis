@@ -61,7 +61,7 @@ export default async function ProductDetailPage({
             </div>
           ) : (
             <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-2">
-              PKR {product.price.toFixed(2)}
+              PKR {product.price.toFixed(0)}
             </p>
           )}
           {product.description && (
